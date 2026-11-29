@@ -187,6 +187,14 @@
       font-family: inherit;
     }
     .preview-card-input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .cat-reason-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
     .dup-tag {
       font-size: 11px;
       padding: 1px 6px;
@@ -2620,34 +2628,151 @@ Taking all factors into account, we should view this trend rationally. While emb
       }
     }
 
-    function detectCategoryForText(text) {
-      const t = text.toLowerCase();
-      const rules = [
-        { id: "pa-complaint", re: /(complain|dissatisfaction|defective|refund|replacement|unacceptable|blurred)/ },
-        { id: "pa-thanks-apology", re: /(apolog|inconvenience|regret|gratitude|indebted|hospitality|congratulat|reschedule)/ },
-        { id: "pa-invite-notice", re: /(invite|cordially|recruit|candidate|notice|sign up|schedule|ceremony|luster)/ },
-        { id: "pa-inquiry", re: /(inquire|inquiry|arrangement|accommodation|clarify|brochure|schedule)/ },
-        { id: "pa-memo-report", re: /(memo|memorandum|survey|report|summarize|implement|to:\s|from:\s)/ },
-        { id: "pa-rec-app", re: /(recommend|qualified|competent|resume|enclosed|apply for|enthusiastically)/ },
-        { id: "pa-advice", re: /(advisable|proposal|in response to|conducive|feasible|paul|email|suggestion)/ },
-        { id: "pb-chart-skills", re: /(chart|table|pie|bar|soar|surge|fluctuate|proportion|respectively|account for|rank first)/ },
-        { id: "pb-economy-livelihood", re: /(consumption|durable|disposable|living standard|prosperity|economy|rural|demand)/ },
-        { id: "pb-education", re: /(interdisciplinary|enlighten|acquire|curiosity|lifelong|lecture|reading|major|campus)/ },
-        { id: "pb-environment", re: /(sustainab|ecolog|environment|carbon|harmony|nature|livable|park|degradation)/ },
-        { id: "pb-culture-tech", re: /(heritage|culture|rejuvenate|robot|aging|innovat|digital|malfunction|ai )/ },
-        { id: "pb-society-virtue", re: /(cooperat|integrity|mutual|empathy|generation gap|communication|obligation)/ },
-        { id: "pb-growth", re: /(persever|persist|discipline|procrastin|resilien|optimist|cartoon|setback|diligent)/ }
-      ];
-      for (const r of rules) {
-        if (r.re.test(t) && appData.categories.some(c => c.id === r.id)) return r.id;
+    const CATEGORY_PROFILES = [
+      {
+        id: "pa-advice",
+        zh: ["建议信", "回复信", "回信", "忠告", "提议", "建议", "劝告", "回复"],
+        en: ["advisable", "proposal", "suggest", "suggestion", "recommend", "practical", "feasible", "conducive", "in response to", "paul", "reply", "advice", "facilitate", "presentation", "craftsmanship", "interactive"]
+      },
+      {
+        id: "pa-invite-notice",
+        zh: ["邀请信", "通知", "告示", "招募", "启事", "报名", "诚邀", "嘉宾", "举办", "赛事"],
+        en: ["invite", "invitation", "cordially", "recruit", "candidate", "notice", "sign up", "schedule", "ceremony", "luster", "presence", "extracurricular", "participate", "contest", "auditorium", "showcase"]
+      },
+      {
+        id: "pa-thanks-apology",
+        zh: ["感谢信", "道歉信", "祝贺信", "致谢", "致歉", "款待", "缺席", "祝贺", "恭喜", "弥补"],
+        en: ["apolog", "inconvenience", "regret", "gratitude", "grateful", "indebted", "hospitality", "congratulat", "reschedule", "unavoidable", "make up for", "cherish", "achievement", "thank", "thanks"]
+      },
+      {
+        id: "pa-complaint",
+        zh: ["投诉信", "维权", "投诉", "不满", "退款", "换货", "残次", "缺陷", "差评"],
+        en: ["complain", "complaint", "dissatisfaction", "defective", "refund", "replacement", "unacceptable", "blurred", "look into this matter", "worse still", "customer"]
+      },
+      {
+        id: "pa-rec-app",
+        zh: ["推荐信", "申请信", "求职信", "自荐", "简历", "胜任", "职位", "岗位", "书籍推荐", "景点推荐"],
+        en: ["qualified", "competent", "resume", "enclosed", "apply for", "enthusiastically", "diligent", "candidate", "position", "stand out", "well-suited", "masterpiece", "passionate", "command of"]
+      },
+      {
+        id: "pa-inquiry",
+        zh: ["咨询信", "答复咨询", "询问", "打听", "食宿", "安排", "日程", "详情"],
+        en: ["inquire", "inquiry", "arrangement", "accommodation", "clarify", "brochure", "specific details", "free of charge"]
+      },
+      {
+        id: "pa-memo-report",
+        zh: ["备忘录", "调查报告", "报告", "纪要", "反馈", "调研"],
+        en: ["memo", "memorandum", "survey", "report", "summarize", "implement", "feedback", "subject:", "to:", "from:"]
+      },
+      {
+        id: "pb-growth",
+        zh: ["个人成长", "品格", "坚持", "毅力", "自律", "拖延", "乐观", "挫折", "逆境", "进取", "梦想", "习惯"],
+        en: ["persever", "persist", "discipline", "procrastin", "resilien", "optimist", "setback", "diligent", "endeavor", "ameliorate", "frustrated", "determination", "industrious", "adversity", "complacent", "aspiration", "tap one's potential"]
+      },
+      {
+        id: "pb-culture-tech",
+        zh: ["传统文化", "文化", "非遗", "科技", "人工智能", "智能", "养老", "机器人", "创新", "数字", "互联网", "龙舟"],
+        en: ["heritage", "culture", "cultural", "rejuvenate", "revitalize", "robot", "aging", "innovat", "digital", "malfunction", "artificial intelligence", "ubiquitous", "vitality", "supervision", "double-edged sword"]
+      },
+      {
+        id: "pb-environment",
+        zh: ["环保", "生态", "绿色", "低碳", "自然", "公园", "宜居", "垃圾分类", "污染", "碳排放", "绿水青山", "可持续"],
+        en: ["sustainab", "ecolog", "environment", "carbon", "harmony", "nature", "livable", "park", "degradation", "deteriorate", "preserve", "biodiversity", "conserve", "recycling", "low-carbon", "pollution"]
+      },
+      {
+        id: "pb-society-virtue",
+        zh: ["人际关系", "社会公德", "合作", "团结", "诚信", "共情", "同理心", "代沟", "沟通", "陪伴", "责任", "友善"],
+        en: ["cooperat", "teamwork", "integrity", "mutual", "empathy", "generation gap", "communication", "obligation", "harmonious", "synergy", "solidarity", "companionship", "others' shoes", "win-win"]
+      },
+      {
+        id: "pb-education",
+        zh: ["教育", "读书", "学习", "跨学科", "跨专业", "讲座", "校园", "知识", "批判性思维", "终身学习"],
+        en: ["interdisciplin", "enlighten", "acquire", "curiosity", "lifelong", "lecture", "reading", "major", "campus", "knowledge", "critical thinking", "comfort zone", "well-rounded"]
+      },
+      {
+        id: "pb-economy-livelihood",
+        zh: ["经济", "消费", "民生", "收入", "耐用", "生活水平", "城乡", "内需", "就业", "富裕"],
+        en: ["consumption", "durable", "disposable", "living standard", "prosperity", "economy", "economic", "rural", "domestic demand", "appliance", "income"]
+      },
+      {
+        id: "pb-chart-skills",
+        zh: ["图表", "柱状图", "饼图", "折线图", "表格", "占比", "增长", "下降", "激增", "波动", "数据"],
+        en: ["chart", "table", "pie", "bar", "soar", "surge", "fluctuate", "proportion", "respectively", "account for", "rank first", "decline", "percentage", "statistics"]
       }
-      // Also check custom categories by matching their name/shortName
+    ];
+
+    function scoreTextAgainstCategories(text) {
+      const raw = (text || "").trim();
+      const lower = raw.toLowerCase();
+      const scores = {};
+
+      for (const prof of CATEGORY_PROFILES) {
+        if (!appData.categories.some(c => c.id === prof.id)) continue;
+        let s = 0;
+        for (const kw of prof.zh) {
+          if (raw.includes(kw)) s += kw.length >= 3 ? 5 : 3;
+        }
+        for (const kw of prof.en) {
+          if (lower.includes(kw)) s += kw.includes(" ") ? 4 : 3;
+        }
+        if (s > 0) scores[prof.id] = s;
+      }
+
+      // Dynamic scoring for user-created custom categories
       for (const c of appData.categories) {
-        if (c.isCustom && (t.includes(c.name.toLowerCase()) || t.includes(c.shortName.toLowerCase()))) {
-          return c.id;
+        if (!c.isCustom) continue;
+        let s = 0;
+        if (lower.includes(c.name.toLowerCase())) s += 6;
+        if (lower.includes(c.shortName.toLowerCase())) s += 5;
+        const words = (c.desc || "").split(/[\s,，。；;、]+/).filter(w => w.length >= 2);
+        for (const w of words) {
+          if (lower.includes(w.toLowerCase())) s += 2;
+        }
+        if (s > 0) scores[c.id] = (scores[c.id] || 0) + s;
+      }
+
+      // Structural boosts
+      if (/^dear\s+/i.test(lower)) {
+        if (/(suggest|advise|proposal)/.test(lower)) scores["pa-advice"] = (scores["pa-advice"] || 0) + 4;
+        if (/(invite|cordially|presence)/.test(lower)) scores["pa-invite-notice"] = (scores["pa-invite-notice"] || 0) + 4;
+        if (/(apolog|sorry for|inconvenience)/.test(lower)) scores["pa-thanks-apology"] = (scores["pa-thanks-apology"] || 0) + 4;
+        if (/(thank|grateful|gratitude)/.test(lower)) scores["pa-thanks-apology"] = (scores["pa-thanks-apology"] || 0) + 4;
+        if (/(complain|complaint|refund|defective)/.test(lower)) scores["pa-complaint"] = (scores["pa-complaint"] || 0) + 5;
+        if (/(recommend|worth reading|worth visiting)/.test(lower)) scores["pa-rec-app"] = (scores["pa-rec-app"] || 0) + 4;
+        if (/(inquire|inquiry|details about)/.test(lower)) scores["pa-inquiry"] = (scores["pa-inquiry"] || 0) + 4;
+      }
+      if (/\d+(\.\d+)?%/.test(raw) && /(from .* to|chart|table|figure|account)/.test(lower)) {
+        scores["pb-chart-skills"] = (scores["pb-chart-skills"] || 0) + 4;
+      }
+
+      let bestId = null;
+      let bestScore = 0;
+      for (const [id, sc] of Object.entries(scores)) {
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestId = id;
         }
       }
-      return activeCatId;
+      return { bestId, bestScore };
+    }
+
+    function detectHeadingCategory(line) {
+      const { bestId, bestScore } = scoreTextAgainstCategories(line);
+      return bestScore >= 3 ? bestId : null;
+    }
+
+    function detectCategoryForText(text, sectionCatId, docFallbackId) {
+      const { bestId, bestScore } = scoreTextAgainstCategories(text);
+      if (bestScore >= 3 && bestId) {
+        return { catId: bestId, reason: "语义匹配" };
+      }
+      if (sectionCatId) {
+        return { catId: sectionCatId, reason: "标题归类" };
+      }
+      if (docFallbackId) {
+        return { catId: docFallbackId, reason: "全文主题" };
+      }
+      return { catId: activeCatId, reason: "当前考点" };
     }
 
     function isDuplicateItem(type, primary) {
@@ -2680,7 +2805,8 @@ Taking all factors into account, we should view this trend rationally. While emb
                 checked: !dup,
                 isDuplicate: dup,
                 type,
-                catId: x.catId || detectCategoryForText(JSON.stringify(x)),
+                catId: x.catId || detectCategoryForText(JSON.stringify(x), null, null).catId,
+                catReason: "自动匹配",
                 primary,
                 pos: x.pos || "",
                 secondary: x.meaning || x.zh || "",
@@ -2706,7 +2832,8 @@ Taking all factors into account, we should view this trend rationally. While emb
           checked: !dup,
           isDuplicate: dup,
           type: "essays",
-          catId: detectCategoryForText(title + " " + body),
+          catId: detectCategoryForText(title + " " + body, null, null).catId,
+          catReason: detectCategoryForText(title + " " + body, null, null).reason,
           primary: title,
           pos: "",
           secondary: "",
@@ -2716,11 +2843,22 @@ Taking all factors into account, we should view this trend rationally. While emb
         remainingText = remainingText.replace(em[0], "");
       }
 
+      const docScoreRes = scoreTextAgainstCategories(trimmed);
+      const docFallbackId = docScoreRes.bestScore >= 3 ? docScoreRes.bestId : null;
+      let currentSectionCatId = null;
+
       const lines = remainingText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
       for (let i = 0; i < lines.length; i++) {
-        let line = lines[i].replace(/^[-*•\d.)、\s]+/, "").trim();
-        if (!line || /^#/.test(line) || /^\|[\s:-]+\|$/.test(line)) continue;
+        const rawLine = lines[i];
+        // Detect section headers (Markdown #, 【...】, Part A/B, 一、..., 主题：...)
+        if (/^#{1,4}\s+/.test(rawLine) || /^[【\[]/.test(rawLine) || /^(?:Part\s*[AB]|[一二三四五六七八九十]+、|主题[:：]|考点[:：])/i.test(rawLine)) {
+          const hCat = detectHeadingCategory(rawLine);
+          if (hCat) currentSectionCatId = hCat;
+          if (/^#/.test(rawLine) || /^(?:Part\s*[AB]|[一二三四五六七八九十]+、|主题[:：]|考点[:：])/i.test(rawLine)) continue;
+        }
+        let line = rawLine.replace(/^[-*•\d.)、\s]+/, "").trim();
+        if (!line || /^\|[\s:-]+\|$/.test(line)) continue;
 
         // Strip inline phonetic symbols like /rɪˈzɪliəns/ or [rɪˈzɪliəns] for cleaner word detection
         const phoneticMatch = line.match(/(\/[^\/\n]{2,35}\/)/);
@@ -2740,7 +2878,8 @@ Taking all factors into account, we should view this trend rationally. While emb
               checked: !dup,
               isDuplicate: dup,
               type,
-              catId: detectCategoryForText(cleanLine),
+              catId: detectCategoryForText(cleanLine, currentSectionCatId, docFallbackId).catId,
+              catReason: detectCategoryForText(cleanLine, currentSectionCatId, docFallbackId).reason,
               primary: first,
               pos: hasPos ? cols[1] : "",
               secondary: hasPos ? cols[2] : cols[1],
@@ -2766,7 +2905,8 @@ Taking all factors into account, we should view this trend rationally. While emb
             checked: !dup,
             isDuplicate: dup,
             type: "vocab",
-            catId: detectCategoryForText(cleanLine + " " + ex),
+            catId: detectCategoryForText(cleanLine + " " + ex, currentSectionCatId, docFallbackId).catId,
+            catReason: detectCategoryForText(cleanLine + " " + ex, currentSectionCatId, docFallbackId).reason,
             primary: word,
             pos: wordMatch[2].trim(),
             secondary: wordMatch[3].trim(),
@@ -2805,7 +2945,8 @@ Taking all factors into account, we should view this trend rationally. While emb
             checked: !dup,
             isDuplicate: dup,
             type,
-            catId: detectCategoryForText(cleanLine + " " + ex),
+            catId: detectCategoryForText(cleanLine + " " + ex, currentSectionCatId, docFallbackId).catId,
+            catReason: detectCategoryForText(cleanLine + " " + ex, currentSectionCatId, docFallbackId).reason,
             primary: enPart,
             pos: "",
             secondary: zhPart,
@@ -2828,7 +2969,8 @@ Taking all factors into account, we should view this trend rationally. While emb
             checked: !dup,
             isDuplicate: dup,
             type: "sentences",
-            catId: detectCategoryForText(cleanLine + " " + zhNext),
+            catId: detectCategoryForText(cleanLine + " " + zhNext, currentSectionCatId, docFallbackId).catId,
+            catReason: detectCategoryForText(cleanLine + " " + zhNext, currentSectionCatId, docFallbackId).reason,
             primary: cleanLine,
             pos: "",
             secondary: zhNext,
@@ -2864,7 +3006,8 @@ Taking all factors into account, we should view this trend rationally. While emb
       const counts = { vocab: 0, phrases: 0, sentences: 0, essays: 0 };
       parsedPreviewItems.forEach(it => { if (it.checked) counts[it.type]++; });
       const totalSelected = counts.vocab + counts.phrases + counts.sentences + counts.essays;
-      summaryEl.textContent = `已识别 ${parsedPreviewItems.length} 条（已选 ${totalSelected}：单词 ${counts.vocab} · 短语 ${counts.phrases} · 句型 ${counts.sentences} · 范文 ${counts.essays}）`;
+      const catCount = new Set(parsedPreviewItems.filter(x => x.checked).map(x => x.catId)).size;
+      summaryEl.textContent = `已识别 ${parsedPreviewItems.length} 条（已选 ${totalSelected}，自动归入 ${catCount} 个考点：单词 ${counts.vocab} · 短语 ${counts.phrases} · 句型 ${counts.sentences} · 范文 ${counts.essays}）`;
       confirmBtn.disabled = totalSelected === 0;
       container.style.display = "block";
 
@@ -2879,7 +3022,7 @@ Taking all factors into account, we should view this trend rationally. While emb
                 <option value="sentences" ${it.type === "sentences" ? "selected" : ""}>句型卡</option>
                 <option value="essays" ${it.type === "essays" ? "selected" : ""}>范文卡</option>
               </select>
-              ${it.isDuplicate ? '<span class="dup-tag">库中已有</span>' : ''}
+              ${it.catReason ? `<span class="cat-reason-tag">${esc(it.catReason)}</span>` : ''}${it.isDuplicate ? '<span class="dup-tag">库中已有</span>' : ''}
             </div>
             <select class="preview-select prev-cat" data-idx="${idx}">
               ${appData.categories.map(c => `<option value="${esc(c.id)}" ${c.id === it.catId ? "selected" : ""}>${esc(c.shortName)}</option>`).join("")}
