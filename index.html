@@ -845,6 +845,10 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <button class="btn btn-outline" id="openSyncModalBtn" title="GitHub Gist 多设备云同步">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            云同步
+          </button>
           <button class="btn btn-outline" id="studyModeBtn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></svg>
             闪卡背诵
@@ -1059,6 +1063,45 @@
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn btn-accent" id="studyMasterBtn">标记已掌握</button>
           <button type="button" class="btn btn-primary" id="studyNextBtn">下一张</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Gist Cloud Sync Modal -->
+  <div class="modal-backdrop" id="syncModalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>GitHub Gist 一键云同步</h2>
+        <button class="modal-close" data-close="syncModalBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:var(--primary-soft); color:var(--primary); padding:10px 14px; border-radius:var(--radius-sm); font-size:13px; line-height:1.6;">
+          <strong>双向智能合并：</strong>同步时会自动拉取云端数据，并与当前设备新增的分类、单词、短语、句型、范文及已掌握进度<strong>去重合并</strong>，不会互相覆盖。
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gistTokenInput">GitHub Personal Access Token（需勾选 gist 权限） *</label>
+          <input type="password" class="form-control" id="gistTokenInput" placeholder="ghp_xxxxxxxxxxxx 或 github_pat_xxxx" autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gistIdInput">Gist ID（首次使用可留空，同步时会自动创建私有 Gist）</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" class="form-control" id="gistIdInput" placeholder="例如：a1b2c3d4e5f6...（第二台设备填入此 ID 即可同步）" />
+            <button type="button" class="btn btn-outline" id="copyGistIdBtn" style="flex-shrink:0;">复制 ID</button>
+          </div>
+        </div>
+
+        <div id="syncStatusBox" style="font-size:13px; color:var(--text-secondary); padding:8px 12px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm);">
+          尚未同步（凭据仅保存在当前浏览器本地）
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn btn-outline" id="clearGistCfgBtn" style="color:var(--rose);">清除本地凭据</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" data-close="syncModalBackdrop">关闭</button>
+          <button type="button" class="btn btn-primary" id="runGistSyncBtn">立即合并同步</button>
         </div>
       </div>
     </div>
@@ -3521,6 +3564,189 @@ I would be more than grateful if you could take my suggestions into consideratio
       document.getElementById("addCatModalBackdrop").classList.remove("open");
       showToast("已新建分类：" + name);
       renderAll();
+    });
+
+    // =========================================================================
+    // 10. GITHUB GIST CLOUD SYNC & BIDIRECTIONAL MERGE
+    // =========================================================================
+    const GIST_CFG_KEY = "kaoyan_eng1_gist_cfg_v1";
+    const GIST_FILENAME = "kaoyan_writing_sync.json";
+
+    function loadGistCfg() {
+      try {
+        const raw = localStorage.getItem(GIST_CFG_KEY);
+        return raw ? JSON.parse(raw) : { token: "", gistId: "", lastSyncAt: "" };
+      } catch (e) {
+        return { token: "", gistId: "", lastSyncAt: "" };
+      }
+    }
+
+    function saveGistCfg(cfg) {
+      try {
+        localStorage.setItem(GIST_CFG_KEY, JSON.stringify(cfg));
+      } catch (e) { /* ignore */ }
+    }
+
+    function mergeAppData(local, remote) {
+      if (!remote || !Array.isArray(remote.categories)) return local;
+      const merged = JSON.parse(JSON.stringify(local));
+
+      const dedupePush = (arr, incoming, keyField) => {
+        const existingKeys = new Set(arr.map(x => (x[keyField] || "").trim().toLowerCase()));
+        incoming.forEach(item => {
+          const k = (item[keyField] || "").trim().toLowerCase();
+          if (k && !existingKeys.has(k)) {
+            existingKeys.add(k);
+            arr.unshift(item);
+          }
+        });
+      };
+
+      remote.categories.forEach(rc => {
+        let target = merged.categories.find(lc => lc.id === rc.id) ||
+                     (rc.isCustom ? merged.categories.find(lc => lc.isCustom && lc.name === rc.name && lc.part === rc.part) : null);
+        if (!target && rc.isCustom) {
+          target = JSON.parse(JSON.stringify(rc));
+          merged.categories.push(target);
+        } else if (target) {
+          dedupePush(target.vocab, rc.vocab || [], "word");
+          dedupePush(target.phrases, rc.phrases || [], "phrase");
+          dedupePush(target.sentences, rc.sentences || [], "en");
+          dedupePush(target.essays, rc.essays || [], "title");
+        }
+      });
+
+      const unionMastered = new Set([...(local.masteredIds || []), ...(remote.masteredIds || []), ...Array.from(masteredSet)]);
+      merged.masteredIds = Array.from(unionMastered);
+      return merged;
+    }
+
+    function updateSyncStatusUI(msg, isError = false) {
+      const box = document.getElementById("syncStatusBox");
+      box.textContent = msg;
+      box.style.color = isError ? "var(--rose)" : "var(--text-secondary)";
+      box.style.borderColor = isError ? "var(--rose-soft)" : "var(--border)";
+    }
+
+    document.getElementById("openSyncModalBtn").addEventListener("click", () => {
+      const cfg = loadGistCfg();
+      document.getElementById("gistTokenInput").value = cfg.token || "";
+      document.getElementById("gistIdInput").value = cfg.gistId || "";
+      updateSyncStatusUI(cfg.lastSyncAt ? `上次同步时间：${cfg.lastSyncAt}` : "尚未同步（凭据仅保存在当前浏览器本地）");
+      document.getElementById("syncModalBackdrop").classList.add("open");
+    });
+
+    document.getElementById("copyGistIdBtn").addEventListener("click", () => {
+      const val = document.getElementById("gistIdInput").value.trim();
+      if (!val) { showToast("暂无可复制的 Gist ID"); return; }
+      copyText(val);
+    });
+
+    document.getElementById("clearGistCfgBtn").addEventListener("click", () => {
+      saveGistCfg({ token: "", gistId: "", lastSyncAt: "" });
+      document.getElementById("gistTokenInput").value = "";
+      document.getElementById("gistIdInput").value = "";
+      updateSyncStatusUI("已清除本地保存的 Token 与 Gist ID");
+      showToast("已清除本地同步凭据");
+    });
+
+    document.getElementById("runGistSyncBtn").addEventListener("click", async () => {
+      const token = document.getElementById("gistTokenInput").value.trim();
+      let gistId = document.getElementById("gistIdInput").value.trim();
+      if (!token) {
+        updateSyncStatusUI("请先输入 GitHub Personal Access Token", true);
+        return;
+      }
+
+      const btn = document.getElementById("runGistSyncBtn");
+      btn.disabled = true;
+      btn.textContent = "同步中...";
+      updateSyncStatusUI("正在连接 GitHub Gist...");
+
+      const headers = {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      try {
+        appData.masteredIds = Array.from(masteredSet);
+        let mergedData = appData;
+
+        if (!gistId) {
+          // Create a new private Gist automatically
+          updateSyncStatusUI("正在创建新的私有 Gist...");
+          const createRes = await fetch("https://api.github.com/gists", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              description: "研墨 · 考研英语一作文语料库云同步数据",
+              public: false,
+              files: {
+                [GIST_FILENAME]: { content: JSON.stringify(mergedData, null, 2) }
+              }
+            })
+          });
+          if (!createRes.ok) {
+            const errJson = await createRes.json().catch(() => ({}));
+            throw new Error(errJson.message || `创建失败 (HTTP ${createRes.status})`);
+          }
+          const created = await createRes.json();
+          gistId = created.id;
+          document.getElementById("gistIdInput").value = gistId;
+        } else {
+          // Fetch remote Gist, merge bidirectionally, then PATCH back
+          updateSyncStatusUI("正在拉取云端数据并合并去重...");
+          const getRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+            method: "GET",
+            headers
+          });
+          if (!getRes.ok) {
+            const errJson = await getRes.json().catch(() => ({}));
+            throw new Error(errJson.message || `读取 Gist 失败 (HTTP ${getRes.status})`);
+          }
+          const gistObj = await getRes.json();
+          const remoteFile = gistObj.files && gistObj.files[GIST_FILENAME];
+          if (remoteFile && remoteFile.content) {
+            try {
+              const remoteJson = JSON.parse(remoteFile.content);
+              mergedData = mergeAppData(appData, remoteJson);
+            } catch (parseErr) {
+              throw new Error("云端数据格式异常，无法解析 JSON");
+            }
+          }
+
+          updateSyncStatusUI("正在推送合并后的数据到云端...");
+          const patchRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+            method: "PATCH",
+            headers,
+            body: JSON.stringify({
+              files: {
+                [GIST_FILENAME]: { content: JSON.stringify(mergedData, null, 2) }
+              }
+            })
+          });
+          if (!patchRes.ok) {
+            const errJson = await patchRes.json().catch(() => ({}));
+            throw new Error(errJson.message || `推送更新失败 (HTTP ${patchRes.status})`);
+          }
+        }
+
+        appData = mergedData;
+        masteredSet = new Set(appData.masteredIds || []);
+        saveData();
+        renderAll();
+
+        const nowStr = new Date().toLocaleString("zh-CN", { hour12: false });
+        saveGistCfg({ token, gistId, lastSyncAt: nowStr });
+        updateSyncStatusUI(`同步成功！云端与本地已完成合并（${nowStr}）`);
+        showToast("GitHub Gist 双向合并同步完成");
+      } catch (err) {
+        updateSyncStatusUI("同步失败：" + (err.message || "网络异常或 Token 无效"), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "立即合并同步";
+      }
     });
 
     // Initialize
