@@ -1,0 +1,3263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>研墨 · 考研英语一作文考点精研社</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-subtle: #F3EFE9;
+      --border: #E6E1D8;
+      --border-strong: #D5CEC2;
+      --text: #1C1917;
+      --text-secondary: #57534E;
+      --text-muted: #8A837C;
+      --primary: #1E3A5F;
+      --primary-hover: #162C49;
+      --primary-soft: #EBF1F6;
+      --accent: #0F766E;
+      --accent-soft: #E6F4F2;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --rose: #BE123C;
+      --rose-soft: #FFE4E6;
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --shadow-md: 0 4px 12px rgba(28, 25, 23, 0.06);
+      --shadow-lg: 0 12px 32px rgba(28, 25, 23, 0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-serif: "Georgia", "Noto Serif SC", "Songti SC", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+    /* Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+      transition: transform 0.25s ease;
+    }
+    .brand {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+    .brand-text h1 { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .brand-text p { font-size: 12px; color: var(--text-muted); }
+
+    .nav-section { padding: 14px 12px 6px; }
+    .nav-add-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-add-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      font-size: 12.5px;
+      flex-wrap: wrap;
+    }
+    .preview-list.with-toolbar { border-top-left-radius: 0; border-top-right-radius: 0; }
+    .ocr-status-box {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .ocr-status-box.active { display: flex; }
+    .ocr-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .ocr-progress-wrap { flex: 1; min-width: 0; }
+    .ocr-progress-text { font-size: 12.5px; font-weight: 600; color: var(--primary); margin-bottom: 5px; }
+    .preview-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 10px;
+      padding: 12px;
+      max-height: 320px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+      background: var(--bg);
+    }
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .preview-card.unchecked { opacity: 0.55; }
+    .preview-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .preview-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      word-break: break-word;
+    }
+    .preview-card-meaning { font-size: 13.5px; color: var(--text); font-weight: 500; }
+    .preview-card-example {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 6px 8px;
+      border-radius: 6px;
+      border-left: 2px solid var(--border-strong);
+    }
+    .preview-card-input {
+      width: 100%;
+      border: 1px dashed var(--border-strong);
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      font-family: inherit;
+    }
+    .preview-card-input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .dup-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 10px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: var(--surface-subtle); color: var(--text); }
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-item-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .nav-item-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .nav-item.active .nav-count { background: #fff; color: var(--primary); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .progress-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+    .progress-bar-bg { height: 6px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
+    .sidebar-actions { display: flex; gap: 6px; }
+    .btn-ghost-sm {
+      flex: 1;
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-ghost-sm:hover { border-color: var(--border-strong); color: var(--text); }
+
+    /* Main Area */
+    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 248, 245, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
+    .mobile-menu-btn {
+      display: none;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+      color: var(--text);
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 420px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 8px 32px 8px 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13.5px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.08); }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      display: none;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #0D635C; }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+
+    /* Content Container */
+    .content-wrap { padding: 24px 28px 48px; max-width: 1120px; width: 100%; margin: 0 auto; }
+
+    /* Category Banner */
+    .cat-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .cat-header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .cat-badges { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .badge-part-a { background: var(--primary-soft); color: var(--primary); }
+    .badge-part-b { background: var(--accent-soft); color: var(--accent); }
+    .badge-trend { background: var(--amber-soft); color: var(--amber); }
+    .badge-custom { background: var(--rose-soft); color: var(--rose); }
+    .cat-title { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .cat-desc { font-size: 14px; color: var(--text-secondary); max-width: 780px; }
+
+    /* Sub-tabs & Filters */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .subtabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .subtab {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .subtab:hover { color: var(--text); }
+    .subtab.active {
+      background: var(--surface);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+    .subtab-count { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .subtab.active .subtab-count { color: var(--primary); }
+
+    .filter-pills { display: flex; align-items: center; gap: 6px; }
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+    .item-card:hover { box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+    .item-card.mastered { border-left: 3px solid var(--accent); }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .word-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .word-text { font-size: 17px; font-weight: 700; color: var(--primary); letter-spacing: -0.01em; }
+    .pos-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .meaning-text { font-size: 14.5px; font-weight: 500; color: var(--text); }
+    .example-box {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border-left: 2px solid var(--border-strong);
+      margin-top: 2px;
+    }
+    .usage-note { font-size: 12.5px; color: var(--text-muted); }
+
+    /* Sentence card */
+    .sentence-stage {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .sentence-en {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .slot-highlight {
+      background: var(--amber-soft);
+      color: #92400E;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+    .sentence-zh { font-size: 13.5px; color: var(--text-secondary); }
+
+    /* Essay card */
+    .essay-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .essay-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .essay-title { font-size: 18px; font-weight: 700; color: var(--text); }
+    .essay-prompt {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+    .essay-body {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.85;
+      color: var(--text);
+      white-space: pre-line;
+      margin-bottom: 16px;
+    }
+    .essay-translation {
+      border-top: 1px dashed var(--border-strong);
+      padding-top: 14px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+      white-space: pre-line;
+      display: none;
+    }
+    .essay-translation.open { display: block; }
+    .essay-highlights {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--primary-soft);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--primary);
+    }
+
+    /* Card Action Icons */
+    .card-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s;
+      font-size: 13px;
+    }
+    .icon-btn:hover { background: var(--surface-subtle); color: var(--text); }
+    .icon-btn.active-master { color: var(--accent); background: var(--accent-soft); }
+    .icon-btn.delete-btn:hover { color: var(--rose); background: var(--rose-soft); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-lg { max-width: 820px; }
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h2 { font-size: 17px; font-weight: 700; }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .modal-close:hover { background: var(--surface-subtle); color: var(--text); }
+    .modal-body { padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--bg);
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.08); }
+    textarea.form-control { resize: vertical; min-height: 90px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 22px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .dropzone-title { font-size: 14.5px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .dropzone-sub { font-size: 12.5px; color: var(--text-muted); }
+
+    /* Preview Table */
+    .preview-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .preview-row {
+      display: grid;
+      grid-template-columns: 28px 92px 1fr 150px;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .preview-row:last-child { border-bottom: none; }
+    .preview-select {
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      background: var(--surface);
+    }
+
+    /* Flashcard Study Modal */
+    .flashcard-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 24px;
+      text-align: center;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .flashcard-front { font-size: 24px; font-weight: 700; color: var(--primary); }
+    .flashcard-back { font-size: 16px; color: var(--text-secondary); max-width: 520px; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: #1C1917;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      box-shadow: var(--shadow-md);
+      animation: fadeUp 0.2s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 25;
+    }
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .mobile-menu-btn { display: inline-flex; }
+      .topbar { padding: 12px 16px; }
+      .content-wrap { padding: 18px 16px 40px; }
+      .form-row { grid-template-columns: 1fr; }
+      .preview-row { grid-template-columns: 24px 80px 1fr; }
+      .preview-row select.cat-select-inline { grid-column: 2 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-title">
+          <div class="brand-logo">研</div>
+          <div class="brand-text">
+            <h1>研墨 · 英语一写作</h1>
+            <p>考点分类 · 语料库 · 智能导入</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-group-label">
+          <span>Part A · 小作文（应用文）</span>
+          <button class="nav-add-btn" id="addCatPartABtn" title="新增 Part A 分类">+</button>
+        </div>
+        <div id="navPartA"></div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-group-label">
+          <span>Part B · 大作文（图画/图表）</span>
+          <button class="nav-add-btn" id="addCatPartBBtn" title="新增 Part B 分类">+</button>
+        </div>
+        <div id="navPartB"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="progress-card">
+          <div class="progress-row">
+            <span>已掌握进度</span>
+            <strong id="progressText">0 / 0</strong>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="sidebar-actions">
+          <button class="btn-ghost-sm" id="exportBtn" title="导出学习库为 JSON">导出备份</button>
+          <button class="btn-ghost-sm" id="resetBtn" title="恢复初始官方资料">重置数据</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="打开菜单">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索全库单词、短语、句型或真题范文..." />
+            <button class="search-clear" id="searchClear" title="清空搜索">✕</button>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline" id="studyModeBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></svg>
+            闪卡背诵
+          </button>
+          <button class="btn btn-primary" id="openAddModalBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            手动添加
+          </button>
+          <button class="btn btn-accent" id="openDocModalBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            文档智能识别
+          </button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <section class="cat-header" id="catHeader"></section>
+
+        <div class="toolbar-row">
+          <div class="subtabs" id="subtabs">
+            <button class="subtab active" data-type="vocab">高分单词 <span class="subtab-count" id="countVocab">0</span></button>
+            <button class="subtab" data-type="phrases">高分短语 <span class="subtab-count" id="countPhrases">0</span></button>
+            <button class="subtab" data-type="sentences">高分句型 <span class="subtab-count" id="countSentences">0</span></button>
+            <button class="subtab" data-type="essays">经典范文 <span class="subtab-count" id="countEssays">0</span></button>
+          </div>
+          <div class="filter-pills">
+            <button class="pill active" data-filter="all">全部</button>
+            <button class="pill" data-filter="unmastered">未掌握</button>
+            <button class="pill" data-filter="mastered">已掌握</button>
+            <button class="pill" data-filter="custom">自定义</button>
+          </div>
+        </div>
+
+        <div id="itemsContainer"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Manual Add Modal -->
+  <div class="modal-backdrop" id="addModalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>添加写作语料</h2>
+        <button class="modal-close" data-close="addModalBackdrop">✕</button>
+      </div>
+      <form id="addItemForm">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="addCategory">所属考点分类</label>
+              <select class="form-control" id="addCategory" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="addType">语料类型</label>
+              <select class="form-control" id="addType" required>
+                <option value="vocab">高分单词</option>
+                <option value="phrases">高分短语</option>
+                <option value="sentences">高分句型</option>
+                <option value="essays">经典范文</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="addFieldsContainer"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="addModalBackdrop">取消</button>
+          <button type="submit" class="btn btn-primary">保存并添加</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Document Recognition Modal -->
+  <div class="modal-backdrop" id="docModalBackdrop">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2>文档与图片智能识别（自动生成小卡片）</h2>
+        <button class="modal-close" data-close="docModalBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="docFileInput" accept=".txt,.md,.csv,.json,.docx,.pdf,.html,.png,.jpg,.jpeg,.webp,.bmp,image/*" style="display:none" />
+          <div class="dropzone-title">点击上传或拖拽文档 / 图片到此处</div>
+          <div class="dropzone-sub">支持图片 OCR（PNG / JPG / WEBP）及 .docx / .pdf / .md / .txt / .csv，自动提取单词、词组、例句、句型并生成统一小卡片</div>
+        </div>
+
+        <div class="ocr-status-box" id="ocrStatusBox">
+          <img class="ocr-thumb" id="ocrThumb" alt="预览" />
+          <div class="ocr-progress-wrap">
+            <div class="ocr-progress-text" id="ocrProgressText">正在识别图片文字...</div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="ocrProgressBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="docTargetMode">分类归属方式</label>
+            <select class="form-control" id="docTargetMode">
+              <option value="auto">智能匹配对应考点（推荐）</option>
+              <option value="current">全部导入当前选中考点</option>
+            </select>
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <label class="form-label">&nbsp;</label>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-outline" id="loadSampleDocBtn" style="flex:1;">加载示例文档（一键体验）</button>
+              <button type="button" class="btn btn-outline" id="downloadTemplateBtn" style="flex:1;">下载标准模板 (.md)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="docRawText">或直接粘贴笔记 / 词汇表 / 范文句型文本：</label>
+          <textarea class="form-control" id="docRawText" rows="5" placeholder="支持格式示例：&#10;resilience n. 韧性；复原力 — Young people need resilience to overcome setbacks.&#10;attach great importance to 高度重视&#10;As is vividly depicted in the cartoon, [图画内容]. 正如漫画所生动描绘的那样……"></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:13px; color:var(--text-secondary);" id="parseSummary">尚未解析文档</span>
+          <button type="button" class="btn btn-primary" id="parseDocBtn">开始智能识别</button>
+        </div>
+
+        <div id="previewContainer" style="display:none;">
+          <div class="preview-toolbar">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button type="button" class="btn-ghost-sm" id="prevSelectAllBtn" style="flex:none;">全选</button>
+              <button type="button" class="btn-ghost-sm" id="prevDeselectAllBtn" style="flex:none;">全不选</button>
+              <button type="button" class="btn-ghost-sm" id="prevSkipDupBtn" style="flex:none;">跳过重复项</button>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span style="color:var(--text-muted);">批量归类：</span>
+              <select class="preview-select" id="batchCatSelect"></select>
+              <button type="button" class="btn-ghost-sm" id="applyBatchCatBtn" style="flex:none;">应用</button>
+            </div>
+          </div>
+          <div class="preview-cards-grid" id="previewList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="docModalBackdrop">关闭</button>
+        <button type="button" class="btn btn-accent" id="confirmImportBtn" disabled>确认导入选中条目</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Category Modal -->
+  <div class="modal-backdrop" id="addCatModalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>新建考点分类</h2>
+        <button class="modal-close" data-close="addCatModalBackdrop">✕</button>
+      </div>
+      <form id="addCatForm">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="newCatPart">所属板块 *</label>
+              <select class="form-control" id="newCatPart" required>
+                <option value="A">Part A · 小作文（应用文）</option>
+                <option value="B">Part B · 大作文（图画/图表）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newCatTrend">考情/标签</label>
+              <input class="form-control" id="newCatTrend" placeholder="例如：高频专题 / 2027预测" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="newCatName">分类全称 *</label>
+              <input class="form-control" id="newCatName" required placeholder="例如：祝贺信与慰问信" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newCatShort">侧边栏简称</label>
+              <input class="form-control" id="newCatShort" placeholder="默认同全称，建议6字以内" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newCatDesc">考点简介（选填）</label>
+            <textarea class="form-control" id="newCatDesc" placeholder="描述该考点的考查方式、写作要点或适用真题年份..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="addCatModalBackdrop">取消</button>
+          <button type="submit" class="btn btn-primary">创建分类</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Flashcard Study Modal -->
+  <div class="modal-backdrop" id="studyModalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="studyModalTitle">闪卡背诵模式</h2>
+        <button class="modal-close" data-close="studyModalBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text-muted);">
+          <span id="studyCounter">1 / 10</span>
+          <span>点击卡片翻转查看释义与例句</span>
+        </div>
+        <div class="flashcard-box" id="flashcardBox">
+          <div class="flashcard-front" id="flashcardFront"></div>
+          <div class="flashcard-back" id="flashcardBack" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn btn-outline" id="studyPrevBtn">上一张</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-accent" id="studyMasterBtn">标记已掌握</button>
+          <button type="button" class="btn btn-primary" id="studyNextBtn">下一张</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // =========================================================================
+    // 1. INITIAL GROUNDED DATASET (考研英语一 Part A & Part B 常考考点全库)
+    // =========================================================================
+    const INITIAL_DATA = {
+      categories: [
+        // ---------------- PART A (7 大精细分类) ----------------
+        {
+          id: "pa-advice",
+          part: "A",
+          name: "建议信与回复信",
+          shortName: "建议与回复信",
+          trend: "2024–2026 连续三年核心新趋势",
+          desc: "2024–2026年英语一连续采用“阅读来信并回复（Reply to Paul）”的半开放复合命题，将信息告知与实用建议/邀请融于一封回信中，重在逐一回应问题、语气得体。",
+          vocab: [
+            { id: "v-pa1", word: "advisable", pos: "adj.", meaning: "明智的，可取的", example: "It is advisable for you to prepare visual aids for your oral presentation.", note: "建议信高频替换 should" },
+            { id: "v-pa2", word: "practical", pos: "adj.", meaning: "切实可行的，实用的", example: "I am writing to offer some practical suggestions on how to prepare for the contest.", note: "常修饰 suggestions / proposals" },
+            { id: "v-pa3", word: "proposal", pos: "n.", meaning: "提议，建议", example: "I hope you will take my proposals into serious consideration.", note: "可数名词，比 advice 更正式" },
+            { id: "v-pa4", word: "facilitate", pos: "v.", meaning: "促进，使便利", example: "Using clear slides will greatly facilitate the audience's understanding.", note: "高频提分动词" },
+            { id: "v-pa5", word: "embody", pos: "v.", meaning: "体现，蕴含", example: "These handwritten family letters embody genuine emotions across generations.", note: "2026真题文化介绍核心词" },
+            { id: "v-pa6", word: "fascinated", pos: "adj.", meaning: "着迷的，极感兴趣的", example: "Many foreign students are fascinated by traditional Chinese craftsmanship.", note: "替换 interested in" },
+            { id: "v-pa7", word: "genuine", pos: "adj.", meaning: "真诚的，真实的", example: "Unlike digital texts, handwritten notes convey genuine care and warmth.", note: "回复信/文化交流高频词" },
+            { id: "v-pa8", word: "beneficial", pos: "adj.", meaning: "有益的，有利的", example: "Participating in this workshop will be mutually beneficial to both of us.", note: "搭配 be beneficial to" },
+            { id: "v-pa29", word: "conducive", pos: "adj.", meaning: "有助于……的，有益的", example: "A quiet study environment is conducive to improving your writing efficiency.", note: "搭配 be conducive to + n./doing" },
+            { id: "v-pa30", word: "feasible", pos: "adj.", meaning: "可行的，行得通的", example: "Adjusting your daily schedule is a feasible way to balance study and rest.", note: "替换 possible / workable" },
+            { id: "v-pa31", word: "immerse", pos: "v.", meaning: "使沉浸于", example: "Visiting local museums allows you to immerse yourself in authentic culture.", note: "搭配 immerse oneself in" },
+            { id: "v-pa32", word: "insightful", pos: "adj.", meaning: "有深刻见解的", example: "Reading classic biographies will give you insightful perspectives on ancient scientists.", note: "2024真题报告建议提分词" }
+          ,
+            {"id": "v-pa52", "word": "craftsmanship", "pos": "n.", "meaning": "手艺，工匠精神", "example": "The exhibition highlights young artisans' exquisite craftsmanship.", "note": "2025真题手工艺人活动核心词"},
+            {"id": "v-pa53", "word": "interactive", "pos": "adj.", "meaning": "互动的，交互式的", "example": "Adding an interactive Q&A session will make your presentation livelier.", "note": "建议信推荐活动形式"}],
+          phrases: [
+            { id: "p-pa1", phrase: "in response to your email / request", meaning: "针对你的邮件 / 请求（回复信开篇必备）" },
+            { id: "p-pa2", phrase: "for the purpose of doing sth.", meaning: "为了……的目的（点明写信意图）" },
+            { id: "p-pa3", phrase: "take sth. into consideration", meaning: "把……纳入考虑范围" },
+            { id: "p-pa4", phrase: "date back to", meaning: "追溯到……（介绍历史/展览常用）" },
+            { id: "p-pa5", phrase: "be on display", meaning: "正在展出（2026真题展览场景高频）" },
+            { id: "p-pa6", phrase: "broaden one's horizons", meaning: "开阔某人的视野" },
+            { id: "p-pa7", phrase: "in advance", meaning: "提前，预先" },
+            { id: "p-pa8", phrase: "feel free to contact me", meaning: "请随时联系我（半正式友好结尾）" },
+            { id: "p-pa26", phrase: "be tailored to", meaning: "为……量身定制" },
+            { id: "p-pa27", phrase: "strike a balance between A and B", meaning: "在A与B之间取得平衡" }
+          ,
+            {"id": "p-pa41", "phrase": "gain a deeper insight into", "meaning": "深入了解……"},
+            {"id": "p-pa42", "phrase": "be of great benefit to", "meaning": "对……大有裨益"}],
+          sentences: [
+            { id: "s-pa1", stage: "开篇点题", en: "I am extremely delighted to hear from you. In response to your request, I am writing for the purpose of offering some practical suggestions on [主题].", zh: "很高兴收到你的来信。针对你的请求，我写信是为了就[主题]提供一些切实可行的建议。" },
+            { id: "s-pa2", stage: "分条建议", en: "First and foremost, it is highly suggested that you should [建议一]. In addition, it would be advisable for you to [建议二] in advance.", zh: "首先，强烈建议你[建议一]。此外，提前[建议二]会是明智之举。" },
+            { id: "s-pa3", stage: "回复介绍", en: "These [事物] date back to [年代], embodying genuine emotions and rich cultural stories. Good news is that they are currently on display at [地点].", zh: "这些[事物]可追溯至[年代]，蕴含着真挚的情感与丰富的文化故事。好消息是它们目前正在[地点]展出。" },
+            { id: "s-pa4", stage: "礼貌收尾", en: "I sincerely hope these proposals will be conducive to you. Please feel free to contact me if you have any further questions.", zh: "衷心希望这些建议能对你有所帮助。如有任何进一步的问题，请随时联系我。" },
+            { id: "s-pa16", stage: "委婉提议", en: "If I were in your shoes, I would [具体做法], which not only saves time but also enhances the overall quality.", zh: "如果我是你，我会[具体做法]，这不仅节省时间，还能提升整体质量。（虚拟语气提分词句）" }
+          ,
+            {"id": "s-pa26", "stage": "邀请+帮忙", "en": "As for your offer to help, we would truly appreciate it if you could [具体协助事项].", "zh": "至于你主动提出帮忙，若你能[具体协助事项]，我们将由衷感激。"}],
+          essays: [
+            {
+              id: "e-pa1",
+              title: "2026年考研英语一 Part A 真题范文（回复型介绍+邀请信）",
+              prompt: "题干情景：回复同学 Paul 的邮件，进一步介绍你昨天分享的 1950s–1990s 中国家庭手写家书（回答他的疑问），并告知这些家书本月正在城市文化博物馆免费展出，邀请其前往参观。",
+              en: `Dear Paul,
+
+I am writing to tell you more about the Chinese families' handwritten letters I posted yesterday and answer your question.
+
+These letters date back to the 1950s to 1990s, carrying heartfelt family messages like greetings between relatives and shared daily stories. Unlike cold digital messages, they embody genuine emotions with unique handwriting. Good news is that they are on display at the Urban Culture Museum this month, and the entry is free.
+
+I sincerely invite you to visit the exhibition with me this Saturday afternoon. Please let me know if you are available.
+
+Yours,
+Li Ming`,
+              zh: `亲爱的保罗：
+
+我写信是为了向你进一步介绍我昨天分享的中国家庭手写家书，并回答你的问题。
+
+这些书信可追溯至20世纪50年代至90年代，承载着亲友间的问候与日常点滴分享等真挚的家庭信息。与冰冷的数字消息不同，它们通过独特的笔迹体现了真诚的情感。好消息是，这些家书本月正在城市文化博物馆展出，且免费入场。
+
+我诚挚地邀请你本周六下午和我一起去参观这场展览。如果你有空，请告诉我。
+
+你的，
+李明`,
+              highlights: "得分亮点：紧扣2024–2026回复型半正式邮件风格，逐一回应来信疑问（年代、内容、价值）并自然过渡到邀请；灵活使用 date back to、embody genuine emotions、on display 等地道表达。"
+            },
+            {
+              id: "e-pa5",
+              title: "2024年考研英语一 Part A 真题范文（回复型建议信：中国古代科学家报告）",
+              prompt: "题干情景：回复 Paul 关于准备“一位中国古代科学家”口头报告的邮件，给予准备建议（选题聚焦与展示技巧）。",
+              en: `Dear Paul,
+
+I am delighted to hear that you are preparing an oral presentation on an ancient Chinese scientist. In response to your request, I am writing to offer some practical suggestions.
+
+First and foremost, it is advisable for you to focus on a well-known figure like Zu Chongzhi or Zhang Heng, whose achievements are both fascinating and easy for the audience to grasp. In addition, incorporating relevant images or short animations into your slides will greatly facilitate understanding and make your talk more engaging.
+
+I hope these proposals will be helpful. Please feel free to contact me if you need any further materials.
+
+Yours,
+Li Ming`,
+              zh: `亲爱的保罗：
+
+很高兴得知你正在准备关于一位中国古代科学家的口头报告。针对你的请求，我写信提供一些实用建议。
+
+首先，建议你聚焦祖冲之或张衡等知名人物，他们的成就既引人入胜又便于听众理解。此外，在幻灯片中加入相关图片或简短动画将极大促进理解，使你的演讲更加生动。
+
+希望这些建议对你有所帮助。如需要更多资料，请随时联系我。
+
+你的，
+李明`,
+              highlights: "得分亮点：结构凝练，采用 advisable / facilitate / incorporating 等高频升级词，精准回应“口头报告准备”情景。"
+            },
+            {"id": "e-pa9", "title": "2025年考研英语一 Part A 真题范文（回复 Paul：校园手工艺人展示活动）", "prompt": "题干情景：回复 Paul 的邮件，介绍校园“青年手工艺人展示活动”（Young Craftsmen Exhibition）的活动内容，并说明他可以帮忙的事项。", "en": "Dear Paul,\n\nI am delighted to hear that you are interested in the upcoming Young Craftsmen Exhibition on our campus. In response to your email, I am writing to share more details about the event.\n\nScheduled for this Saturday at the Student Activity Center, the exhibition will feature traditional paper-cutting, pottery, and woodcarving works created by talented students. Visitors can also watch live demonstrations and try basic crafting techniques. As for your offer to help, we would truly appreciate it if you could assist with welcoming international students and guiding them through the booths.\n\nPlease let me know if this works for you. Looking forward to seeing you there!\n\nYours,\nLi Ming", "zh": "亲爱的保罗：\n\n很高兴得知你对即将举办的校园“青年手工艺人展示活动”感兴趣。针对你的来信，我写信向你介绍更多活动详情。\n\n本次展览定于本周六在学生活动中心举行，将展出才华横溢的同学们创作的传统剪纸、陶艺和木雕作品。参观者还可以观看现场演示并体验基础制作技艺。至于你主动提出帮忙，若你能协助迎接国际学生并引导他们参观各展位，我们将不胜感激。\n\n如方便，请告诉我。期待在现场见到你！\n\n你的，\n李明", "highlights": "得分亮点：紧扣2025年真题“回复 Paul + 介绍活动 + 安排协助事项”三大要点，自然融入 scheduled for、feature、live demonstrations 等地道表达。"}
+          ]
+        },
+        {
+          id: "pa-invite-notice",
+          part: "A",
+          name: "邀请信与通知告示",
+          shortName: "邀请与通知",
+          trend: "2020 / 2022 / 2023 高频考查",
+          desc: "通知（Notice）是唯一非书信格式的常考应用文，务必居中写标题 Notice、注明日期与落款；邀请信则常涉及校际竞赛、外教讲座或毕业典礼。",
+          vocab: [
+            { id: "v-pa9", word: "cordially", pos: "adv.", meaning: "诚挚地，衷心地", example: "We cordially invite you to attend the upcoming graduation ceremony.", note: "邀请信核心副词" },
+            { id: "v-pa10", word: "recruit", pos: "v.", meaning: "招募，招收", example: "Our university is recruiting two student assistants for Professor Smith's project.", note: "2023真题 Notice 核心词" },
+            { id: "v-pa11", word: "enrich", pos: "v.", meaning: "丰富，充实", example: "The competition is aimed at enriching students' extracurricular campus life.", note: "活动目的高频动词" },
+            { id: "v-pa12", word: "participate", pos: "v.", meaning: "参加，参与", example: "All international students are warmly welcome to participate in the singing contest.", note: "名词 participation" },
+            { id: "v-pa13", word: "candidate", pos: "n.", meaning: "候选人，申请者", example: "The ideal candidate should be patient, organized, and fluent in English.", note: "招募类 Notice 必备" },
+            { id: "v-pa14", word: "presence", pos: "n.", meaning: "出席，到场", example: "Your presence will undoubtedly add luster to our academic forum.", note: "honor of your presence" },
+            { id: "v-pa15", word: "adequate", pos: "adj.", meaning: "充足的，足够的", example: "Applicants should have adequate time and enthusiasm for teamwork.", note: "替换 enough" },
+            { id: "v-pa33", word: "extracurricular", pos: "adj.", meaning: "课外的，业余的", example: "The event aims to enrich students' extracurricular activities.", note: "2020/2023校园通知高频" },
+            { id: "v-pa34", word: "prestigious", pos: "adj.", meaning: "享有声望的，著名的", example: "We are honored to invite a prestigious scholar from your university.", note: "夸赞受邀嘉宾/高校" },
+            { id: "v-pa35", word: "proficient", pos: "adj.", meaning: "熟练的，精通的", example: "Candidates should be proficient in both spoken English and data analysis.", note: "搭配 be proficient in" }
+          ,
+            {"id": "v-pa54", "word": "prestigious", "pos": "adj.", "meaning": "享有声望的，著名的", "example": "Your prestigious team will surely elevate the competitiveness of the contest.", "note": "邀请信夸赞对方"},
+            {"id": "v-pa55", "word": "showcase", "pos": "v./n.", "meaning": "展示，展现", "example": "The competition provides a platform to showcase innovative ideas.", "note": "活动目的核心动词"}],
+          phrases: [
+            { id: "p-pa9", phrase: "on behalf of", meaning: "代表……（学生会/组委会/学校）" },
+            { id: "p-pa10", phrase: "be scheduled to do sth.", meaning: "定于/计划做某事（交代时间地点）" },
+            { id: "p-pa11", phrase: "be responsible for", meaning: "负责……（Notice 交代岗位职责）" },
+            { id: "p-pa12", phrase: "sign up with ... before [date]", meaning: "在……日期前向……报名" },
+            { id: "p-pa13", phrase: "arouse one's passion for", meaning: "激发某人对……的热情" },
+            { id: "p-pa14", phrase: "at your earliest convenience", meaning: "在您方便时尽早" },
+            { id: "p-pa28", phrase: "add luster to", meaning: "为……增添光彩（邀请嘉宾必用）" }
+          ,
+            {"id": "p-pa43", "phrase": "form a team to participate in", "meaning": "组队参加……（2022真题）"},
+            {"id": "p-pa44", "phrase": "be held in the auditorium", "meaning": "在礼堂举行"}],
+          sentences: [
+            { id: "s-pa5", stage: "邀请开篇", en: "On behalf of [组织/学校], I am writing to cordially invite you to participate in [活动名称], which is scheduled to be held on [日期] at [地点].", zh: "我谨代表[组织/学校]写信诚挚邀请您参加定于[日期]在[地点]举办的[活动名称]。" },
+            { id: "s-pa6", stage: "通知开篇", en: "To enrich students' campus life / To facilitate [研究项目], our university is going to hold [活动] / recruit a student assistant for [项目].", zh: "为丰富学生校园生活 / 为推进[研究项目]，我校拟举办[活动] / 现招募一名学生助手。" },
+            { id: "s-pa7", stage: "职责要求", en: "The assistant will be responsible for [职责一] as well as [职责二]. The successful applicant should be highly organized and patient.", zh: "该助手将负责[职责一]及[职责二]。理想人选应条理清晰且富有耐心。" },
+            { id: "s-pa8", stage: "通知结尾", en: "Those who are interested in taking part in it may sign up with [邮箱/办公室] before [截止日期].", zh: "凡有意参与者，请于[截止日期]前通过[邮箱/办公室]报名。" },
+            { id: "s-pa17", stage: "邀请意义", en: "Your insightful remarks and rich experience will undoubtedly add great luster to this event.", zh: "您的深刻见解与丰富经验必将为本次活动增添光彩。" }
+          ,
+            {"id": "s-pa27", "stage": "校际邀请", "en": "We sincerely hope that you could form a student team to join us in this international innovation contest.", "zh": "我们衷心希望您能组建一支学生团队，与我们共同参与本次国际创新大赛。"}],
+          essays: [
+            {
+              id: "e-pa2",
+              title: "2023年考研英语一 Part A 真题范文（Notice 招募启事）",
+              prompt: "题干情景：为 Smith 教授的校园体育活动研究项目（Campus Sports Activities Research Project）写一则招募学生助手的英语通知，说明职责、要求及报名方式。",
+              en: `Notice
+December 24, 2022
+
+To facilitate Professor Smith's research project on campus sports activities, our department is currently recruiting a student assistant.
+
+The assistant will be primarily responsible for distributing questionnaires, collecting relevant data, and assisting with interview arrangements. The ideal candidate should be diligent, well-organized, and possess adequate patience as well as good communication skills. Proficiency in English and basic data-processing software is preferred.
+
+Those who are interested in this position are welcome to send your resume to office@university.edu before January 5.
+
+Student Union`,
+              zh: `通知
+2022年12月24日
+
+为推进史密斯教授关于校园体育活动的研究项目，我系现面向全校招募一名学生助手。
+
+该助手将主要负责发放问卷、收集相关数据以及协助安排访谈。理想人选应勤奋踏实、条理清晰，并具备足够的耐心与良好的沟通能力。熟练掌握英语及基础数据处理软件者优先。
+
+凡对该岗位有意向的同学，欢迎于1月5日前将简历发送至 office@university.edu。
+
+学生会`,
+              highlights: "得分亮点：严格遵守 Notice 三要素格式（居中标题、日期、落款）；职责（responsible for）与要求（ideal candidate）层次分明，控制在100词左右。"
+            },
+            {"id": "e-pa10", "title": "2022年考研英语一 Part A 真题范文（邀请英国教授组队参赛）", "prompt": "题干情景：写信邀请一位英国大学的教授组队参加你校举办的国际创新大赛（International Innovation Contest）。", "en": "Dear Professor Smith,\n\nOn behalf of the organizing committee, I am writing to cordially invite you to form a team to participate in the International Innovation Contest hosted by our university.\n\nScheduled to take place online from May 10 to May 15, the contest aims to encourage cross-cultural academic exchange and showcase young scholars' creative solutions to global challenges. Given your team's prestigious research achievements in artificial intelligence, your participation will undoubtedly add great luster to the event.\n\nWe would appreciate it if you could confirm your attendance by April 20. Looking forward to your favorable reply.\n\nYours sincerely,\nLi Ming", "zh": "尊敬的史密斯教授：\n\n我谨代表组委会写信诚挚邀请您组队参加我校主办的国际创新大赛。\n\n本次大赛定于5月10日至15日在线上举行，旨在促进跨文化学术交流，并展示青年学者针对全球性挑战的创新解决方案。鉴于贵团队在人工智能领域享有的卓越研究成果，您的参与必将为本次赛事增添光彩。\n\n若您能于4月20日前确认参赛，我们将不胜感激。期待您的积极回复。\n\n您真诚的，\n李明", "highlights": "得分亮点：正式公务邀请语域得体，交代时间、形式、赛事宗旨及受邀原因（Given your team's prestigious...）。"}
+          ]
+        },
+        {
+          id: "pa-thanks-apology",
+          part: "A",
+          name: "感谢信、道歉信与祝贺信",
+          shortName: "感谢/道歉/祝贺",
+          trend: "考纲常备高频社交礼仪信函",
+          desc: "涵盖感谢款待与指导、因故失约/拒绝致歉，以及祝贺获奖/升职/毕业，重在情感真诚、细节具体、语域礼貌。",
+          vocab: [
+            { id: "v-pa16", word: "gratitude", pos: "n.", meaning: "感激，感谢", example: "I am writing to extend my sincere gratitude for your generous help.", note: "感谢信核心名词" },
+            { id: "v-pa17", word: "appreciate", pos: "v.", meaning: "感激；欣赏", example: "I would appreciate it if you could accept my invitation next time.", note: "名词 appreciation" },
+            { id: "v-pa18", word: "indebted", pos: "adj.", meaning: "感激的，受恩惠的", example: "I feel greatly indebted to you for your warm hospitality during my stay.", note: "be indebted to sb. for..." },
+            { id: "v-pa19", word: "apology", pos: "n.", meaning: "道歉", example: "Please accept my deepest apology for failing to keep our appointment.", note: "动词 apologize" },
+            { id: "v-pa20", word: "inconvenience", pos: "n.", meaning: "不便，麻烦", example: "I sincerely apologize for any inconvenience caused by my absence.", note: "道歉信高频词" },
+            { id: "v-pa36", word: "hospitality", pos: "n.", meaning: "热情款待，好客", example: "Thank you once again for your warm hospitality during our visit.", note: "感谢外教/东道主必备" },
+            { id: "v-pa37", word: "congratulate", pos: "v.", meaning: "祝贺", example: "I am writing to congratulate you on winning the national scholarship.", note: "congratulate sb. on sth." },
+            { id: "v-pa38", word: "unavoidable", pos: "adj.", meaning: "不可避免的", example: "Due to an unavoidable schedule conflict, I am unable to attend the seminar.", note: "道歉信解释客观原因" }
+          ,
+            {"id": "v-pa56", "word": "achievement", "pos": "n.", "meaning": "成就，成绩", "example": "Your remarkable achievement is the result of years of dedication.", "note": "祝贺信高频"},
+            {"id": "v-pa57", "word": "cherish", "pos": "v.", "meaning": "珍视，怀念", "example": "I will always cherish the valuable advice you shared with me.", "note": "感谢信结尾升华"}],
+          phrases: [
+            { id: "p-pa15", phrase: "extend sincere gratitude to sb. for", meaning: "就……向某人致以诚挚谢意" },
+            { id: "p-pa16", phrase: "beyond any words", meaning: "难以言表（形容感激或遗憾）" },
+            { id: "p-pa17", phrase: "much to my regret", meaning: "令我深感遗憾的是（道歉/拒邀）" },
+            { id: "p-pa18", phrase: "keep one's promise", meaning: "信守承诺" },
+            { id: "p-pa29", phrase: "make up for", meaning: "弥补，补偿（道歉信提出补救）" },
+            { id: "p-pa30", phrase: "be well-deserved", meaning: "实至名归的（祝贺信常用）" }
+          ,
+            {"id": "p-pa45", "phrase": "express one's heartfelt thanks for", "meaning": "对……表达由衷谢意"},
+            {"id": "p-pa46", "phrase": "wish you continued success", "meaning": "祝您再创佳绩（祝贺信结尾）"}],
+          sentences: [
+            { id: "s-pa9", stage: "感谢开篇", en: "I am writing this letter to convey my heartfelt gratitude for your generous assistance and warm hospitality during [时间/事件].", zh: "我写这封信是为了对您在[时间/事件]期间给予我的慷慨帮助和热情款待表达衷心感谢。" },
+            { id: "s-pa10", stage: "道歉开篇", en: "I am writing to express my deepest apology for failing to [失约事项] due to [客观原因], which may have caused you considerable inconvenience.", zh: "我写信是为了因[客观原因]未能[失约事项]向您致以最深切的歉意，这或许给您带来了诸多不便。" },
+            { id: "s-pa18", stage: "道歉补救", en: "To make up for my absence, I would like to [补救方案] at your convenience.", zh: "为弥补我的缺席，我希望能在您方便的时候[补救方案]。" },
+            { id: "s-pa19", stage: "祝贺开篇", en: "Learning with great delight that you have [获奖/升职], I am writing to extend my warmest congratulations to you.", zh: "欣闻您[获奖/升职]，我谨写信向您致以最热烈的祝贺。" }
+          ,
+            {"id": "s-pa28", "stage": "感谢升华", "en": "Without your timely guidance and encouragement, I could never have overcome those obstacles so smoothly.", "zh": "如果没有您及时的指导与鼓励，我绝不可能如此顺利地克服那些障碍。（虚拟语气高分句）"}],
+          essays: [
+            {
+              id: "e-pa6",
+              title: "经典道歉信高分范文（因故取消赴约并致歉）",
+              prompt: "题干情景：你原定与外教 Professor White 讨论毕业论文提纲，但因突发急性肠胃炎无法赴约，写信致歉并提出改期。",
+              en: `Dear Professor White,
+
+I am writing to express my sincere apology for failing to attend our scheduled meeting this afternoon to discuss my thesis outline.
+
+Much to my regret, I came down with a sudden stomachache this morning and had to go to the clinic for treatment. Due to this unavoidable circumstance, I am unable to meet you on time. I deeply apologize for any inconvenience my absence may have caused.
+
+To make up for this, could we reschedule the discussion for next Monday afternoon? Please let me know if that works for you.
+
+Yours sincerely,
+Li Ming`,
+              zh: `尊敬的怀特教授：
+
+我写信是为了就今天下午未能按约参加毕业论文提纲讨论向您致以诚挚的歉意。
+
+令我深感遗憾的是，我今早突发胃痛，不得不前往校医院就诊。由于这一不可避免的突发状况，我无法准时与您见面。对于我的缺席可能带来的任何不便，我深表歉意。
+
+为弥补此次失约，不知我们能否将讨论改期至下周一 afternoon？如方便，请告知我。
+
+您真诚的，
+李明`,
+              highlights: "得分亮点：开篇直接致歉，客观说明突发原因（unavoidable circumstance），并礼貌给出具体改期方案（reschedule）。"
+            },
+            {"id": "e-pa11", "title": "经典感谢信高分范文（感谢外教热情款待与学术指导）", "prompt": "题干情景：你刚结束在国外友好院校的短期交流项目，写信感谢外方导师 Professor Brown 的热情款待与学术帮助。", "en": "Dear Professor Brown,\n\nHaving safely returned home, I am writing to extend my sincere gratitude for your generous assistance and warm hospitality during my two-week exchange program.\n\nWithout your insightful guidance on my research project, I could never have completed my report so smoothly. Beyond academics, I will always cherish the memorable weekend tour you arranged, which gave me a deeper understanding of local culture.\n\nPlease accept my best wishes for your health and continued success. I sincerely hope to welcome you to China in the near future.\n\nYours sincerely,\nLi Ming", "zh": "尊敬的布朗教授：\n\n我已平安回国，特写信对您在两周交流项目期间给予我的慷慨帮助与热情款待致以诚挚谢意。\n\n如果没有您对我研究项目的深刻指导，我绝不可能如此顺利地完成报告。除学术外，我将永远珍视您安排的难忘周末之旅，它让我对当地文化有了更深入的了解。\n\n谨祝您身体健康、事业顺遂。衷心希望不久的将来能在中国欢迎您的到来。\n\n您真诚的，\n李明", "highlights": "得分亮点：感恩具体化（学术指导 + 周末文化之旅），结合虚拟语气与诚挚回邀。"}
+          ]
+        },
+        {
+          id: "pa-complaint",
+          part: "A",
+          name: "投诉信与维权声明",
+          shortName: "投诉信",
+          trend: "考纲常备维权类正式信函",
+          desc: "针对网购商品质量问题、酒店/餐厅服务缺陷或校园噪音/设施问题提出投诉，要求不卑不亢、事实清晰、诉求合理。",
+          vocab: [
+            { id: "v-pa21", word: "dissatisfaction", pos: "n.", meaning: "不满，不满意", example: "I am writing to express my dissatisfaction with the defective dictionary.", note: "投诉信开篇高频词" },
+            { id: "v-pa39", word: "unacceptable", pos: "adj.", meaning: "不可接受的", example: "Under these circumstances, I find this service completely unacceptable.", note: "表达坚定立场" },
+            { id: "v-pa40", word: "defective", pos: "adj.", meaning: "有缺陷的，残次的", example: "The laptop I purchased online turned out to be defective.", note: "商品投诉核心词" },
+            { id: "v-pa41", word: "refund", pos: "n./v.", meaning: "退款", example: "I would appreciate it if you could offer a full refund as soon as possible.", note: "核心维权诉求" },
+            { id: "v-pa42", word: "replacement", pos: "n.", meaning: "替换品，更换", example: "Please arrange a free replacement for the damaged item.", note: "换货诉求" },
+            { id: "v-pa22", word: "prompt", pos: "adj.", meaning: "迅速的，及时的", example: "Thank you in advance for your prompt attention to this issue.", note: "催促及时处理" }
+          ],
+          phrases: [
+            { id: "p-pa19", phrase: "under these circumstances", meaning: "在这种情况下（投诉陈情过渡）" },
+            { id: "p-pa20", phrase: "look into this matter", meaning: "调查并处理此事（投诉诉求）" },
+            { id: "p-pa31", phrase: "worse still", meaning: "更糟糕的是（递进陈述问题）" },
+            { id: "p-pa32", phrase: "take immediate measures to", meaning: "采取立即措施以……" }
+          ],
+          sentences: [
+            { id: "s-pa11", stage: "投诉陈情", en: "As a regular customer of your store, I hate to trouble you, but I am afraid that I have to make a complaint about [问题对象].", zh: "作为贵店的常客，我很抱歉打扰您，但恐怕我不得不就[问题对象]提出投诉。" },
+            { id: "s-pa12", stage: "投诉诉求", en: "Under these circumstances, I find this situation unacceptable. I would appreciate it very much if you could [退款/换货/整改].", zh: "在这种情况下，我认为该情况令人难以接受。若您能[退款/换货/整改]，我将不胜感激。" },
+            { id: "s-pa20", stage: "分点列举", en: "What I have to complain about lies in the following two aspects. In the first place, [问题一]. Worse still, [问题二].", zh: "我需要投诉的问题主要体现在以下两方面。首先，[问题一]；更糟糕的是，[问题二]。" }
+          ],
+          essays: [
+            {
+              id: "e-pa3",
+              title: "经典投诉信高分范文（网购产品质量问题投诉）",
+              prompt: "题干情景：你从某网上书店购买了一本词典，收到后发现存在缺页和印刷模糊问题，写信向客服投诉并要求换货或全额退款。",
+              en: `Dear Sir or Madam,
+
+As a regular customer of your online bookstore, I feel sorry to trouble you, but I am afraid that I have to make a complaint about an English dictionary I ordered last week.
+
+What I have to complain about lies in the following two aspects. In the first place, several pages in the middle of the book are missing. Worse still, the printing on quite a few pages is too blurred to read clearly. Under these circumstances, I find it impossible to use this dictionary for my exam preparation.
+
+I would appreciate it very much if you could look into this matter promptly and offer either a brand-new replacement or a full refund. Thank you for your time and consideration.
+
+Yours sincerely,
+Li Ming`,
+              zh: `尊敬的先生/女士：
+
+作为贵网上书店的常客，我很抱歉打扰您，但恐怕我不得不就上周订购的一本英语词典提出投诉。
+
+我需要投诉的问题主要体现在以下两方面。首先，书本中间缺失了数页；更糟糕的是，不少页面的印刷模糊到无法清晰阅读。在这种情况下，我根本无法使用这本词典进行备考。
+
+若您能尽快调查处理此事，并为我更换一本全新词典或提供全额退款，我将不胜感激。感谢您的宝贵时间与考虑。
+
+您真诚的，
+李明`,
+              highlights: "得分亮点：克制礼貌但立场坚定，采用“表明身份+分两点陈情+明确诉求”的标准投诉信结构，句式紧凑。"
+            }
+          ]
+        },
+        {
+          id: "pa-rec-app",
+          part: "A",
+          name: "推荐信与求职申请信",
+          shortName: "推荐与申请信",
+          trend: "2015 / 2017 高频考查",
+          desc: "推荐信常考景点、书籍或人物推荐；申请信常考志愿者、助教或实习岗位申请，需突出优势与岗位匹配度。",
+          vocab: [
+            { id: "v-pa23", word: "qualified", pos: "adj.", meaning: "有资格的，胜任的", example: "I am confident that I am well-qualified for the volunteer position.", note: "申请信核心词" },
+            { id: "v-pa24", word: "competent", pos: "adj.", meaning: "有能力的，能胜任的", example: "Having served as a campus guide, I am competent to handle international guests.", note: "名词 competence" },
+            { id: "v-pa25", word: "diligent", pos: "adj.", meaning: "勤奋的，用功的", example: "She is widely recognized as a diligent and cooperative team member.", note: "人物推荐/求职高频" },
+            { id: "v-pa27", word: "favorable", pos: "adj.", meaning: "赞同的，有利的", example: "I am looking forward to your favorable reply at your earliest convenience.", note: "正式信函结尾常用" },
+            { id: "v-pa28", word: "indispensable", pos: "adj.", meaning: "不可或缺的", example: "This classic novel is an indispensable guide for understanding modern history.", note: "书籍/景点推荐加分" },
+            { id: "v-pa43", word: "enthusiastically", pos: "adv.", meaning: "热情地，热心地", example: "I am writing to enthusiastically recommend this book to all club members.", note: "2015推荐信常用" }
+          ,
+            {"id": "v-pa58", "word": "masterpiece", "pos": "n.", "meaning": "杰作，代表作", "example": "This novel is widely regarded as a timeless literary masterpiece.", "note": "2015推荐信高频"},
+            {"id": "v-pa59", "word": "passionate", "pos": "adj.", "meaning": "充满热情的", "example": "I am passionate about cross-cultural communication and volunteer service.", "note": "申请信个人优势"}],
+          phrases: [
+            { id: "p-pa21", phrase: "stand out from", meaning: "从……中脱颖而出" },
+            { id: "p-pa22", phrase: "lay a solid foundation for", meaning: "为……打下坚实基础" },
+            { id: "p-pa23", phrase: "meet / satisfy the needs of", meaning: "满足……的需求" },
+            { id: "p-pa24", phrase: "enclosed is my resume", meaning: "随信附上我的简历（倒装句）" },
+            { id: "p-pa25", phrase: "look forward to your favorable reply", meaning: "期待您的积极回复" }
+          ,
+            {"id": "p-pa47", "phrase": "be well-suited for", "meaning": "非常适合……（岗位/书籍）"},
+            {"id": "p-pa48", "phrase": "have a good command of", "meaning": "精通，熟练掌握（语言/技能）"}],
+          sentences: [
+            { id: "s-pa13", stage: "推荐开篇", en: "Learning that you are interested in [主题/本地风光], I am writing to enthusiastically recommend [推荐对象] to you.", zh: "得知您对[主题/本地风光]感兴趣，我写信热情向您推荐[推荐对象]。" },
+            { id: "s-pa14", stage: "推荐理由", en: "To begin with, [推荐对象] is characterized by [特色一]. Furthermore, it can not only [益处一], but also broaden your horizons.", zh: "首先，[推荐对象]具有[特色一]的特点。此外，它不仅能[益处一]，还能开阔您的视野。" },
+            { id: "s-pa15", stage: "申请自荐", en: "I am writing to apply for the position of [职位] advertised on your website, and I am fully confident that I am a suitable candidate.", zh: "我写信申请贵方网站公布的[职位]，我深信自己能够胜任这一岗位。" }
+          ,
+            {"id": "s-pa29", "stage": "能力匹配", "en": "Having a good command of English and prior volunteer experience, I am confident that I am well-suited for this role.", "zh": "我熟练掌握英语并拥有先前的志愿服务经历，因此深信自己非常适合这一岗位。"}],
+          essays: [
+            {
+              id: "e-pa4",
+              title: "2017年考研英语一 Part A 真题范文（景点推荐信）",
+              prompt: "题干情景：向新来的澳大利亚教授 James Cook 推荐一个本市值得游览的旅游景点，并说明推荐理由。",
+              en: `Dear Professor Cook,
+
+Welcome to our university! Learning that you are interested in exploring local culture, I am writing to recommend the City History Museum to you.
+
+To begin with, located in the heart of our city, the museum is characterized by its rich collection of ancient artifacts, which vividly reflect the city's development over the past centuries. Furthermore, visiting it can not only deepen your understanding of Chinese history, but also help you adapt to local life more quickly.
+
+I sincerely hope you will find this recommendation helpful. Please feel free to contact me if you need a guide this weekend.
+
+Yours sincerely,
+Li Ming`,
+              zh: `尊敬的库克教授：
+
+欢迎来到我校！得知您对探索本地文化很感兴趣，我写信向您推荐城市历史博物馆。
+
+首先，该博物馆坐落于市中心，以丰富的古代文物藏品为特色，生动反映了这座城市数百年来的发展历程。此外，参观博物馆不仅能加深您对中国历史的理解，还能帮助您更快地适应当地生活。
+
+衷心希望这份推荐对您有所帮助。如果您本周末需要向导，请随时联系我。
+
+您真诚的，
+李明`,
+              highlights: "得分亮点：针对外籍教授身份（礼貌半正式），结合地理位置、文化特色与实用价值给出两条清晰理由。"
+            },
+            {"id": "e-pa12", "title": "2015年考研英语一 Part A 示范范文（读书俱乐部书籍推荐信）", "prompt": "题干情景：向读书俱乐部成员推荐一本书，说明推荐书名及推荐理由。", "en": "Dear Club Members,\n\nI am writing to enthusiastically recommend a timeless masterpiece, Walden by Henry David Thoreau, for our upcoming reading session.\n\nTo begin with, written in vivid and poetic prose, the book records the author's two-year experience of living simply in nature, offering a refreshing perspective on modern materialism. Furthermore, reading it can not only improve our English literary appreciation, but also inspire us to slow down and reflect on what truly matters in life.\n\nI sincerely hope you will enjoy this book. Please feel free to share your thoughts at next week's discussion.\n\nYours,\nLi Ming", "zh": "亲爱的俱乐部成员们：\n\n我写信热情向大家推荐一部永恒的文学杰作——亨利·大卫·梭罗的《瓦尔登湖》，作为我们下一期读书会的书目。\n\n首先，该书以生动诗意的散文写就，记录了作者在自然中简朴生活两年的经历，为审视现代物质主义提供了耳目一新的视角。此外，阅读本书不仅能提升我们的英文文学鉴赏力，还能启发我们放慢脚步，思考生命中真正重要的事物。\n\n衷心希望大家会喜欢这本书。欢迎在下周的讨论会上畅所欲言。\n\n你们的，\n李明", "highlights": "得分亮点：书名规范标注，两条理由分别从“语言与内容特色”与“思想启发价值”切入。"}
+          ]
+        },
+        {
+          id: "pa-inquiry",
+          part: "A",
+          name: "咨询信与答复咨询信",
+          shortName: "咨询与答复",
+          trend: "2019 真题考点（常结合欢迎/安排）",
+          desc: "咨询信需分条礼貌提问；答复咨询信（如2019真题回复国际志愿者项目安排）则需逐条详尽解答时间、住宿、交通或日程安排。",
+          vocab: [
+            { id: "v-pa26", word: "relevant", pos: "adj.", meaning: "相关的，切题的", example: "Could you please send me some relevant brochures regarding the summer camp?", note: "咨询信高频" },
+            { id: "v-pa44", word: "inquire", pos: "v.", meaning: "询问，打听", example: "I am writing to inquire about the detailed schedule of the volunteer program.", note: "名词 inquiry" },
+            { id: "v-pa45", word: "arrangement", pos: "n.", meaning: "安排，筹备", example: "We have made comprehensive arrangements for your accommodation and meals.", note: "答复咨询常用" },
+            { id: "v-pa46", word: "accommodation", pos: "n.", meaning: "住宿，膳食安排", example: "Comfortable accommodation will be provided on campus free of charge.", note: "志愿者/夏令营高频词" },
+            { id: "v-pa47", word: "clarify", pos: "v.", meaning: "澄清，阐明", example: "I would be grateful if you could clarify the registration deadline.", note: "礼貌追问细节" }
+          ],
+          phrases: [
+            { id: "p-pa33", phrase: "inquire about", meaning: "询问关于……的情况" },
+            { id: "p-pa34", phrase: "be grateful for", meaning: "对……心存感激" },
+            { id: "p-pa35", phrase: "specific details", meaning: "具体细节" },
+            { id: "p-pa36", phrase: "make arrangements for", meaning: "为……做出安排" }
+          ],
+          sentences: [
+            { id: "s-pa21", stage: "咨询开篇", en: "I am writing to inquire about some specific details concerning [项目/课程/活动], as I am keenly interested in participating.", zh: "我对参与[项目/课程/活动]颇感兴趣，特写信询问相关具体细节。" },
+            { id: "s-pa22", stage: "答复开篇", en: "In reply to your inquiry about [项目], I am more than happy to provide you with the detailed arrangements.", zh: "针对您关于[项目]的咨询，我非常乐意为您提供详细安排。" },
+            { id: "s-pa23", stage: "分条解答", en: "Regarding [事项一], it will take place from [时间]. As for [事项二], our university will cover all expenses.", zh: "关于[事项一]，活动将于[时间]举行；至于[事项二]，我校将承担全部费用。" }
+          ],
+          essays: [
+            {
+              id: "e-pa7",
+              title: "2019年考研英语一 Part A 改编示范（答复国际学生志愿者咨询）",
+              prompt: "题干情景：回复国际学生志愿者 Mike 的咨询信，说明“乡村支教与文化交流”志愿项目的具体安排（时间、内容与食宿）。",
+              en: `Dear Mike,
+
+Welcome to our university! In reply to your inquiry about the rural volunteer program, I am happy to provide you with the specific arrangements.
+
+First, the program is scheduled to last for two weeks, starting on July 10. During your stay, you will mainly assist local teachers with English classes and organize cultural exchange activities for primary school students. As for accommodation and meals, our university has already arranged comfortable dormitories and dining facilities near the school, free of charge.
+
+Please feel free to contact me if you need any further clarification.
+
+Yours sincerely,
+Li Ming`,
+              zh: `亲爱的迈克：
+
+欢迎来到我校！针对你关于乡村志愿项目的咨询，我很高兴为你提供具体安排。
+
+首先，该项目计划持续两周，于7月10日开始。在此期间，你将主要协助当地老师开展英语课程，并为小学生组织文化交流活动。至于食宿方面，我校已在学校附近安排了舒适的免费宿舍和餐饮设施。
+
+如需进一步说明，请随时联系我。
+
+您真诚的，
+李明`,
+              highlights: "得分亮点：逐条回应时间（scheduled to last）、工作内容（assist... organize...）与食宿保障（accommodation and meals），条理清晰。"
+            }
+          ]
+        },
+        {
+          id: "pa-memo-report",
+          part: "A",
+          name: "备忘录与调查报告",
+          shortName: "备忘录与报告",
+          trend: "考纲明确列明体裁（防冷门必背）",
+          desc: "考研英语一大纲明确列出 Memo（备忘录）与 Report（报告）。备忘录顶部需包含 To / From / Date / Subject 四行抬头；报告需包含引言、调查发现与改进建议。",
+          vocab: [
+            { id: "v-pa48", word: "memorandum", pos: "n.", meaning: "备忘录（简写 Memo）", example: "Please find the attached memorandum regarding our upcoming team meeting.", note: "抬头固定 To/From/Date/Subject" },
+            { id: "v-pa49", word: "survey", pos: "n./v.", meaning: "调查，民意测验", example: "A recent campus survey reveals that students need longer library hours.", note: "调查报告核心词" },
+            { id: "v-pa50", word: "summarize", pos: "v.", meaning: "总结，概括", example: "This report aims to summarize students' feedback on the new canteen.", note: "报告开篇常用" },
+            { id: "v-pa51", word: "implement", pos: "v.", meaning: "实施，执行", example: "We recommend implementing a flexible seat-reservation system.", note: "报告建议段高频词" }
+          ],
+          phrases: [
+            { id: "p-pa37", phrase: "on the basis of", meaning: "在……的基础上" },
+            { id: "p-pa38", phrase: "according to the feedback", meaning: "根据反馈结果" },
+            { id: "p-pa39", phrase: "put forward proposals", meaning: "提出建议/方案" },
+            { id: "p-pa40", phrase: "take immediate action", meaning: "采取立即行动" }
+          ],
+          sentences: [
+            { id: "s-pa24", stage: "报告开篇", en: "Based on a recent survey among [调查对象], this report aims to summarize the main findings and put forward practical recommendations.", zh: "基于近期在[调查对象]中开展的调查，本报告旨在总结主要发现并提出切实建议。" },
+            { id: "s-pa25", stage: "备忘录开头", en: "This memo is intended to inform all staff members of the updated schedule for [事项].", zh: "本备忘录旨在向全体成员通知[事项]的最新日程安排。" }
+          ],
+          essays: [
+            {
+              id: "e-pa8",
+              title: "标准备忘录（Memo）高分范文（图书馆开放时间调整通知）",
+              prompt: "题干情景：以学生会名义写一份备忘录给校图书馆负责人，反馈期末期间学生对延长自习室开放时间的需求并提出建议。",
+              en: `MEMO
+To: Director of the University Library
+From: Student Union
+Date: December 20, 2025
+Subject: Proposal for Extending Library Hours
+
+This memo is intended to reflect students' strong demand for longer study hours during the upcoming final exam period.
+
+According to a recent campus survey, over 80% of students hope the reading rooms can remain open until 11:00 p.m. Currently, the 9:30 p.m. closing time interrupts evening review efficiency. Therefore, we suggest extending the opening hours by 90 minutes for the next three weeks and arranging student volunteers to assist with closing management.
+
+We hope you will take this proposal into favorable consideration.`,
+              zh: `备忘录
+致：校图书馆馆长
+发件人：学生会
+日期：2025年12月20日
+主题：关于延长图书馆开放时间的建议
+
+本备忘录旨在反映学生在即将到来的期末考试期间对延长自习时间的强烈需求。
+
+根据近期的校园调查，超过80%的学生希望阅览室能开放至晚上11点。目前晚上9点30分的闭馆时间影响了晚间复习效率。因此，我们建议在未来三周内将开放时间延长90分钟，并安排学生志愿者协助闭馆管理。
+
+希望您能积极考虑这一提议。`,
+              highlights: "得分亮点：严格包含 MEMO 抬头四要素（To / From / Date / Subject），无需称呼语 Dear... 和落款敬语 Yours...，格式满分。"
+            }
+          ]
+        },
+
+        // ---------------- PART B (7 大核心主题与专项) ----------------
+        {
+          id: "pb-growth",
+          part: "B",
+          name: "个人成长与品格修养",
+          shortName: "个人成长与品格",
+          trend: "2019 / 2020 / 2021 / 2022 经典常青考点",
+          desc: "考研英语一最经典的哲学思辨与个人修养话题，涵盖坚持毅力、抵制拖延、乐观心态、自律与面对挫折挑战。",
+          vocab: [
+            { id: "v-pb1", word: "perseverance", pos: "n.", meaning: "毅力；不屈不挠", example: "Perseverance is to personal growth what water is to fish.", note: "2019真题核心主题词" },
+            { id: "v-pb2", word: "persistence", pos: "n.", meaning: "坚持；执着", example: "Persistence enables individuals to stay committed when progress feels slow.", note: "同义替换 perseverance" },
+            { id: "v-pb3", word: "self-discipline", pos: "n.", meaning: "自律；自我约束", example: "Self-discipline enables college students to resist procrastination effectively.", note: "2020真题“拒绝拖延”核心词" },
+            { id: "v-pb4", word: "procrastination", pos: "n.", meaning: "拖延（症）", example: "Lack of self-discipline often leads to procrastination and missed deadlines.", note: "时间管理话题必背" },
+            { id: "v-pb5", word: "endeavor", pos: "n./v.", meaning: "努力；尽力", example: "Achieving academic excellence requires continuous endeavor rather than momentary enthusiasm.", note: "替换 effort" },
+            { id: "v-pb6", word: "ameliorate", pos: "v.", meaning: "改善；完善", example: "Continuous practice helps us ameliorate our weaknesses and meet upcoming challenges.", note: "替换 improve" },
+            { id: "v-pb7", word: "resilience", pos: "n.", meaning: "韧性；抗压复原力", example: "Enduring difficulties builds the resilience needed to withstand future setbacks.", note: "抗挫折类高分名词" },
+            { id: "v-pb8", word: "optimistic", pos: "adj.", meaning: "乐观的", example: "Maintaining an optimistic mindset helps individuals cope with setbacks calmly.", note: "心态类核心词" },
+            { id: "v-pb9", word: "cultivate", pos: "v.", meaning: "培养；陶冶", example: "Young people should cultivate a striving spirit in their daily studies.", note: "替换 develop" },
+            { id: "v-pb10", word: "frustrated", pos: "adj.", meaning: "沮丧的；受挫的", example: "Even when feeling frustrated by temporary failure, one should never abandon one's dream.", note: "描绘困境情绪" },
+            { id: "v-pb32", word: "determination", pos: "n.", meaning: "决心；果断", example: "With firm determination, young people can overcome formidable obstacles.", note: "个人品质核心词" },
+            { id: "v-pb33", word: "industrious", pos: "adj.", meaning: "勤勉的；刻苦的", example: "An industrious attitude lays a solid foundation for future career advancement.", note: "替换 hard-working" }
+          ,
+            {"id": "v-pb52", "word": "adversity", "pos": "n.", "meaning": "逆境，困境", "example": "True character is often revealed in times of adversity.", "note": "in times of adversity"},
+            {"id": "v-pb53", "word": "complacent", "pos": "adj.", "meaning": "自满的，沾沾自喜的", "example": "One should never become complacent after achieving minor success.", "note": "反面警戒词"}],
+          phrases: [
+            { id: "p-pb1", phrase: "attach great importance to", meaning: "高度重视……" },
+            { id: "p-pb2", phrase: "be confronted with difficulties", meaning: "面临困难" },
+            { id: "p-pb3", phrase: "withstand challenges / setbacks", meaning: "经受住挑战 / 挫折" },
+            { id: "p-pb4", phrase: "tap one's potential", meaning: "挖掘某人的潜能" },
+            { id: "p-pb5", phrase: "enhance comprehensive quality", meaning: "提高综合素质" },
+            { id: "p-pb6", phrase: "attribute one's success to", meaning: "把成功归因于……" },
+            { id: "p-pb7", phrase: "draw useful lessons from", meaning: "从……中吸取有益教训" },
+            { id: "p-pb8", phrase: "striving spirit", meaning: "进取精神" },
+            { id: "p-pb29", phrase: "seize the opportunity", meaning: "抓住机遇" }
+          ,
+            {"id": "p-pb44", "phrase": "turn aspirations into reality", "meaning": "将抱负变为现实"},
+            {"id": "p-pb45", "phrase": "resist the temptation of", "meaning": "抵制……的诱惑"}],
+          sentences: [
+            { id: "s-pb1", stage: "图画描述段", en: "As is vividly depicted in the cartoon, [人物及动作描述], whereas [对比细节]. The drawing subtly conveys the message that [核心寓意].", zh: "正如漫画中所生动描绘的那样，[人物及动作]，而[对比细节]。这幅画巧妙地传达了[核心寓意]的信息。" },
+            { id: "s-pb2", stage: "寓意阐释段", en: "Nothing, except [主题词], can play a more indispensable role in the cultivation of one's personality.", zh: "除却[主题词]，没有任何事物能在个人品格培养中发挥更不可或缺的作用。" },
+            { id: "s-pb3", stage: "比喻论证句", en: "In this ever-changing world, [主题词] is to personal growth what water is to fish.", zh: "在这个瞬息万变的时代，[主题词]对于个人成长，犹如水之于鱼。" },
+            { id: "s-pb4", stage: "建议总结段", en: "Only by remaining determined when confronted with setbacks can we turn aspirations into reality.", zh: "唯有在面临挫折时保持坚定，我们才能将抱负变为现实。（倒装金句）" },
+            { id: "s-pb15", stage: "哲理对比句", en: "Of all the ingredients of success, [主题词] seems to be the first within our control.", zh: "在所有成功的要素中，[主题词]似乎是第一个在我们掌控之内的。" }
+          ,
+            {"id": "s-pb24", "stage": "拖延/自律", "en": "Procrastination is the thief of time; only through strict self-discipline can we seize every fleeting opportunity.", "zh": "拖延是时间的小偷；唯有通过严格的自律，我们才能抓住每一个转瞬即逝的机遇。"}],
+          essays: [
+            {
+              id: "e-pb1",
+              title: "2019年考研英语一 Part B 真题示范范文（登山与坚持）",
+              prompt: "题干情景：图画为两人在登山途中，一人因疲惫坐在台阶上想放弃，另一人递水鼓励其休息后继续前行。要求：1）描述图画；2）阐释寓意；3）给出评论（160–200词）。",
+              en: `As is vividly depicted in the cartoon, two hikers are ascending a steep mountain. Exhausted from the climb, one man sits down on the steps, intending to give up, whereas his companion hands him a bottle of water and encourages him to rest briefly and press on. The drawing subtly conveys the message that perseverance is the key to reaching one's goals.
+
+Nothing, except persistence, can play a more indispensable role in personal growth and career success. First and foremost, the path to any meaningful achievement is rarely smooth; those who give up halfway forfeit the rewards of their earlier endeavors. In addition, enduring difficulties allows individuals to tap their potential, ameliorate their weaknesses, and build the resilience needed to withstand future challenges. In this ever-changing world, perseverance is to personal growth what water is to fish.
+
+From my perspective, it is advisable for young people to cultivate a striving spirit in their daily studies and work. Only by remaining determined when confronted with setbacks can we turn aspirations into reality.`,
+              zh: `如漫画所生动描绘，两名登山者正在攀登一座陡峭的高山。其中一人因攀登疲惫而坐在台阶上想要放弃，而他的同伴则递给他一瓶水，鼓励他稍作休息后继续前行。这幅画巧妙地传达了一个信息：坚持不懈是实现目标的关键。
+
+除却坚持，没有任何事物能在个人成长与事业成功中发挥更不可或缺的作用。首先，通往任何有意义成就的道路都很少一帆风顺；半途而废的人会丧失此前努力的成果。此外，经受困难能让个体挖掘自身潜能、改善自身不足，并建立起抵御未来挑战所需的韧性。在这个瞬息万变的时代，毅力对于个人成长，犹如水之于鱼。
+
+在我看来，年轻人应当在日常学习与工作中培养进取精神。唯有在面临挫折时保持坚定，我们才能将抱负变为现实。`,
+              highlights: "得分亮点：三段结构极其清晰（描述+点题 → 否定比较+比喻论证 → 建议+倒装收尾），自然嵌入 perseverance、ameliorate、resilience、tap one's potential 等高分语料。"
+            },
+            {"id": "e-pb8", "title": "2020年考研英语一 Part B 真题示范范文（习惯与拖延症）", "prompt": "题干情景：图画展示两个习惯对比：一人早早坐在书桌前专心学习（“习惯”），另一人躺在沙发上刷手机说“明天再开始”（“拖延”）。", "en": "As is vividly depicted in the cartoon, two contrasting figures are shown: one diligent student sits upright at a desk, concentrating on studies as a daily habit, whereas the other lies back, putting off tasks until tomorrow. This sharp contrast highlights the vital importance of self-discipline over procrastination.\n\nNothing undermines personal efficiency more silently than chronic procrastination. First, delaying essential tasks accumulates unnecessary stress and compromises the quality of our work. Conversely, cultivating disciplined habits enables us to manage time wisely, stay focused amid distractions, and steadily accumulate progress toward ambitious goals.\n\nFrom my perspective, overcoming procrastination begins with small, actionable steps. By breaking large goals into manageable daily routines, young people can build lasting self-discipline and take full control of their future.", "zh": "如漫画生动描绘，画面呈现了两个形成鲜明对比的人物：一名勤奋的学生端坐书桌前专心学习，将其化为日常习惯；而另一人则懒散躺着，将任务一再推迟到明天。这一鲜明对比凸显了自律胜于拖延的极端重要性。\n\n没有什么比长期拖延更悄无声息地削弱个人效率。首先，推迟重要任务会累积不必要的压力并损害工作质量；相反，培养自律习惯能使我们明智地管理时间、在干扰中保持专注，并稳步朝着远大目标积累进步。\n\n在我看来，克服拖延始于微小而可行的行动。通过将宏大目标拆解为可掌控的日常习惯，年轻人能够建立持久的自律并牢牢掌控自己的未来。", "highlights": "得分亮点：紧扣2020真题“习惯 vs 拖延”对比漫画，运用 sharp contrast、chronic procrastination、manageable daily routines 等高分表达。"}
+          ]
+        },
+        {
+          id: "pb-culture-tech",
+          part: "B",
+          name: "社会热点与文化科技",
+          shortName: "社会文化与科技",
+          trend: "2023 / 2026 近四年核心大类",
+          desc: "涵盖2023“乡村龙舟赛与传统文化传承”、2026“养老机器人双图表”及人工智能、数字生活、文化自信等超级热点。",
+          vocab: [
+            { id: "v-pb11", word: "heritage", pos: "n.", meaning: "遗产；传统", example: "Intangible cultural heritages connect modern people to their historical roots.", note: "传统文化高频词" },
+            { id: "v-pb12", word: "rejuvenate", pos: "v.", meaning: "使恢复活力；振兴", example: "Digital technology can help rejuvenate ancient arts and attract younger audiences.", note: "2023龙舟赛范文提分动词" },
+            { id: "v-pb13", word: "innovation", pos: "n.", meaning: "创新；革新", example: "Technological innovation is transforming traditional elderly care models.", note: "2026养老机器人核心词" },
+            { id: "v-pb15", word: "acceptance", pos: "n.", meaning: "接受度；认可", example: "Consumer acceptance of elderly-care robots has reached over 70 percent combined.", note: "2026双图表饼图核心词" },
+            { id: "v-pb16", word: "affordability", pos: "n.", meaning: "价格可负担性", example: "Safety and affordability remain the top concerns for potential buyers.", note: "2026柱状图分析高频" },
+            { id: "v-pb17", word: "supervision", pos: "n.", meaning: "监管，监督", example: "Stricter industry supervision is needed to ensure the safety of AI products.", note: "对策段常用名词" },
+            { id: "v-pb34", word: "malfunction", pos: "n./v.", meaning: "故障，失灵", example: "Any technical malfunction in care robots could pose safety risks to seniors.", note: "AI安全风险分析核心词" },
+            { id: "v-pb35", word: "diversity", pos: "n.", meaning: "多样性", example: "Preserving local folk customs contributes significantly to cultural diversity.", note: "文化保护论证常用" }
+          ,
+            {"id": "v-pb54", "word": "revitalize", "pos": "v.", "meaning": "使振兴，使焕发新生", "example": "Youth participation helps revitalize traditional folk festivals in rural areas.", "note": "2023龙舟赛高频动词"},
+            {"id": "v-pb55", "word": "ubiquitous", "pos": "adj.", "meaning": "无处不在的", "example": "Artificial intelligence has become ubiquitous in modern healthcare and education.", "note": "科技话题高分形容词"}],
+          phrases: [
+            { id: "p-pb9", phrase: "intangible cultural heritage", meaning: "非物质文化遗产" },
+            { id: "p-pb10", phrase: "inherit and carry forward", meaning: "继承并发扬" },
+            { id: "p-pb13", phrase: "aging population", meaning: "人口老龄化（2026核心背景）" },
+            { id: "p-pb14", phrase: "bridge the digital divide", meaning: "弥合数字鸿沟" },
+            { id: "p-pb15", phrase: "a double-edged sword", meaning: "一把双刃剑（科技利弊分析）" },
+            { id: "p-pb16", phrase: "keep pace with the times", meaning: "与时俱进" }
+          ,
+            {"id": "p-pb46", "phrase": "take on a brand-new look", "meaning": "焕然一新"},
+            {"id": "p-pb47", "phrase": "inject fresh vitality into", "meaning": "为……注入新活力"}],
+          sentences: [
+            { id: "s-pb5", stage: "双图表描述", en: "As is clearly illustrated in the charts above, [饼图主旨与数据], while [柱状图首要关注点与占比] ranks first among consumers' concerns.", zh: "如上方图表所示，[饼图主旨与数据]，而在消费者关注点中，[柱状图首要关注点与占比]位居第一。" },
+            { id: "s-pb6", stage: "文化传承句", en: "Traditional culture is not a relic of the past, but a living treasure that deserves to be inherited and rejuvenated by younger generations.", zh: "传统文化并非过去的遗物，而是值得年轻一代继承与焕新的鲜活瑰宝。" },
+            { id: "s-pb7", stage: "科技与社会", en: "Undoubtedly, technological innovation has brought tremendous convenience, yet potential risks such as safety and privacy should never be overlooked.", zh: "毫无疑问，技术创新带来了巨大便利，但安全与隐私等潜在风险绝不容忽视。" },
+            { id: "s-pb8", stage: "对策建议段", en: "To address these concerns, enterprises ought to prioritize product safety and cost-effectiveness, while the government should strengthen regulatory supervision.", zh: "为解决这些顾虑，企业应优先保障产品安全性与性价比，同时政府应加强监管。" }
+          ,
+            {"id": "s-pb25", "stage": "文化自信", "en": "When young people actively embrace traditional customs, ancient heritage is injected with fresh vitality and takes on a brand-new look.", "zh": "当年轻人积极拥抱传统习俗时，古老遗产便被注入了新的活力，焕发出崭新面貌。"}],
+          essays: [
+            {
+              id: "e-pb2",
+              title: "2026年考研英语一 Part B 真题示范范文（双图表：养老机器人）",
+              prompt: "题干情景：双图表作文。饼图显示消费者对养老机器人的接受度（完全接受39.3%、部分接受32.8%、不接受27.9%）；柱状图显示消费者首要关注点（安全46.3%、价格24.9%、便利10.7%等）。",
+              en: `As is clearly illustrated in the two charts above, public attitudes toward elderly-care robots are generally positive, with 39.3% of respondents fully accepting them and 32.8% partially accepting them, while 27.9% remain reluctant. Meanwhile, the bar chart reveals that safety ranks first among consumers' concerns at 46.3%, followed by price (24.9%) and convenience (10.7%).
+
+Two major factors account for this phenomenon. On the one hand, with a rapidly aging population and busy work schedules among young adults, intelligent robots offer a practical solution to alleviate caregiving pressure. On the other hand, because these devices directly serve vulnerable seniors, any malfunction could lead to serious consequences, making reliability and affordability decisive for wider adoption.
+
+To promote the healthy development of smart elderly care, concerted efforts are needed. Manufacturers should prioritize safety standards and optimize production costs, while relevant authorities ought to strengthen market supervision. Only in this way can technological innovation truly benefit senior citizens.`,
+              zh: `如上方两幅图表清晰所示，公众对养老机器人的态度总体积极：39.3%的受访者完全接受，32.8%部分接受，另有27.9%持不接受态度。同时，柱状图显示安全以46.3%位居消费者首要关注点之首，其次是价格（24.9%）和便利性（10.7%）。
+
+这一现象主要由两大因素所致。一方面，随着人口快速老龄化及年轻人工作节奏加快，智能机器人为缓解照护压力提供了切实可行的方案；另一方面，由于这类设备直接服务于身体相对脆弱的老年人，任何故障都可能引发严重后果，因此可靠性与价格可负担性决定了其能否广泛普及。
+
+为推动智慧养老健康发展，各方需共同努力。制造商应优先把控安全标准并优化生产成本，有关部门也应加强市场监管。唯有如此，技术创新才能真正造福老年群体。`,
+              highlights: "得分亮点：精准覆盖双图表全部核心数据（39.3% / 32.8% / 27.9% 与 46.3% / 24.9% / 10.7%），从“老龄化需求”与“安全性敏感”切入分析原因，紧扣2026年英语一图表新趋势。"
+            },
+            {"id": "e-pb9", "title": "2023年考研英语一 Part B 真题示范范文（乡村龙舟赛与传统文化振兴）", "prompt": "题干情景：图画描绘乡村河面上热闹的龙舟赛，岸边观众欢呼，一位老人感叹“咱村的龙舟赛越来越热闹了”。", "en": "As is vividly portrayed in the drawing, a lively dragon boat race is underway on a rural river, surrounded by cheering crowds along the bank. An elderly villager remarks happily that the village's dragon boat race has become increasingly vibrant. This heartwarming scene reflects the booming revival of Chinese traditional culture.\n\nTwo major factors contribute to this encouraging trend. First, rising cultural confidence and rural revitalization policies have provided strong support for preserving local folk customs. Second, younger generations are actively participating in and innovating traditional festivals through social media, injecting fresh vitality into intangible cultural heritage.\n\nIn my view, traditional culture is a living treasure rather than a static relic. Only by combining faithful inheritance with creative expression can we ensure these cherished traditions continue to flourish in modern society.", "zh": "如漫画生动描绘，一场热闹的龙舟赛正在乡村河面上演，岸边围满了欢呼的观众。一位年长的村民欣慰地感叹，村里的龙舟赛越来越热闹了。这一温馨场景反映了中国传统文化的蓬勃复兴。\n\n这一令人鼓舞的趋势主要由两大因素推动。首先，文化自信的增强与乡村振兴政策为保护地方民俗提供了有力支撑；其次，年轻一代正通过社交媒体积极参与并创新传统节日，为非物质文化遗产注入了全新活力。\n\n在我看来，传统文化是鲜活的瑰宝而非静止的遗迹。唯有将忠实传承与创新表达相结合，我们才能确保这些珍贵传统在现代社会持续繁荣。", "highlights": "得分亮点：紧扣2023真题“龙舟赛越来越热闹”，精准切入“文化自信 + 年轻人创新传承”两大核心论点。"}
+          ]
+        },
+        {
+          id: "pb-environment",
+          part: "B",
+          name: "环境保护与生态宜居",
+          shortName: "环保与生态宜居",
+          trend: "2024 图文结合真题核心考点",
+          desc: "涵盖生态环境保护、低碳绿色发展、城市公园建设（2024真题）、垃圾分类与人与自然和谐共生。",
+          vocab: [
+            { id: "v-pb19", word: "sustainability", pos: "n.", meaning: "可持续性", example: "Environmental sustainability requires balancing economic growth with ecological protection.", note: "形容词 sustainable" },
+            { id: "v-pb20", word: "ecological", pos: "adj.", meaning: "生态的，生态学的", example: "Expanding urban green spaces greatly improves the local ecological environment.", note: "2024公园真题高频词" },
+            { id: "v-pb21", word: "harmony", pos: "n.", meaning: "和谐，融洽", example: "Humanity should strive to live in harmony with nature rather than conquer it.", note: "in harmony with nature" },
+            { id: "v-pb22", word: "deteriorate", pos: "v.", meaning: "恶化，变坏", example: "Without strict regulations, air and water quality would rapidly deteriorate.", note: "负向生态变化动词" },
+            { id: "v-pb23", word: "preserve", pos: "v.", meaning: "保护，维护", example: "Every citizen has a duty to preserve natural resources for future generations.", note: "替换 protect" },
+            { id: "v-pb24", word: "livable", pos: "adj.", meaning: "宜居的，适于居住的", example: "The surge in city parks has made urban neighborhoods far more livable.", note: "2024真题“宜居城市”核心词" },
+            { id: "v-pb25", word: "low-carbon", pos: "adj.", meaning: "低碳的", example: "Adopting a low-carbon lifestyle starts with simple habits like public transit.", note: "绿色生活高频" },
+            { id: "v-pb36", word: "degradation", pos: "n.", meaning: "恶化，退化", example: "Economic growth should not come at the cost of ecological degradation.", note: "生态破坏高频名词" }
+          ,
+            {"id": "v-pb56", "word": "biodiversity", "pos": "n.", "meaning": "生物多样性", "example": "Protecting wetlands is crucial for maintaining regional biodiversity.", "note": "生态保护高级词"},
+            {"id": "v-pb57", "word": "conserve", "pos": "v.", "meaning": "节约，保护（资源）", "example": "Every household can help conserve energy through mindful daily habits.", "note": "conserve water / energy"}],
+          phrases: [
+            { id: "p-pb17", phrase: "live in harmony with nature", meaning: "与自然和谐共生" },
+            { id: "p-pb18", phrase: "sustainable development", meaning: "可持续发展" },
+            { id: "p-pb19", phrase: "raise public awareness of", meaning: "提高公众对……的意识" },
+            { id: "p-pb20", phrase: "at the expense of the environment", meaning: "以牺牲环境为代价" },
+            { id: "p-pb21", phrase: "green and low-carbon lifestyle", meaning: "绿色低碳生活方式" },
+            { id: "p-pb22", phrase: "urban green infrastructure", meaning: "城市绿色基础设施" }
+          ,
+            {"id": "p-pb48", "phrase": "clear waters and lush mountains", "meaning": "绿水青山"},
+            {"id": "p-pb49", "phrase": "curb carbon emissions", "meaning": "遏制碳排放"}],
+          sentences: [
+            { id: "s-pb9", stage: "图文结合描述", en: "As is shown in the picture and chart, [图画场景], while the number of [生态指标] witnessed a steady increase from [数据一] to [数据二].", zh: "如图画与图表所示，[图画场景]，同时[生态指标]的数量从[数据一]稳步增长至[数据二]。" },
+            { id: "s-pb10", stage: "生态警示句", en: "Economic prosperity should never be pursued at the expense of ecological degradation.", zh: "绝不应以牺牲生态环境为代价来片面追求经济繁荣。" },
+            { id: "s-pb11", stage: "行动倡议句", en: "It is high time that both the government and individuals took concrete measures to build a greener and more livable society.", zh: "现在正是政府与个人采取切实措施、共建绿色宜居社会的时候了。（虚拟语气高分句）" }
+          ,
+            {"id": "s-pb26", "stage": "绿水青山", "en": "Clear waters and lush mountains are invaluable assets that must be safeguarded through collective action.", "zh": "绿水青山就是金山银山，必须通过集体行动加以守护。"}],
+          essays: [
+            {
+              id: "e-pb3",
+              title: "2024年考研英语一 Part B 真题示范范文（图文结合：城市公园与生态健康）",
+              prompt: "题干情景：左图为公园健身区市民跑步锻炼的场景；右图柱状图显示2020–2022年某市公园数量从406个增至670个。",
+              en: `As is vividly illustrated in the picture and chart, residents are enjoying jogging in a lush city park, while the number of parks in this municipality witnessed a remarkable rise from 406 in 2020 to 670 in 2022. This combination clearly reflects significant progress in urban ecological construction and public health.
+
+Two main reasons lie behind this encouraging trend. First, local authorities have attached growing importance to sustainable development, investing heavily in urban green infrastructure to make cities more livable. Second, with rising health awareness, citizens increasingly rely on accessible green spaces to relieve work stress and engage in regular physical exercise.
+
+Looking ahead, it is advisable to maintain this momentum. Authorities should continue upgrading park facilities, while residents ought to cherish these public spaces and embrace a low-carbon lifestyle. Only through joint efforts can we achieve lasting harmony between urban life and nature.`,
+              zh: `如图画与图表生动所示，市民正在绿意盎然的城市公园中跑步健身，同时该市公园数量从2020年的406个显著增长至2022年的670个。这一图文结合清晰反映了城市生态建设与全民健康水平的显著提升。
+
+这一令人鼓舞的趋势背后主要有两大原因。首先，当地政府愈发重视可持续发展，大力投资城市绿色基础设施以提升城市宜居度；其次，随着健康意识的增强，市民越来越依赖便捷的绿色空间来缓解工作压力并开展日常体育锻炼。
+
+展望未来，应当继续保持这一良好势头。有关部门应持续完善公园配套设施，而市民也应爱护公共绿地并践行低碳生活。唯有通过共同努力，我们才能实现城市生活与自然的持久和谐。`,
+              highlights: "得分亮点：兼顾图画人物动作与柱状图数据变化，紧扣“生态宜居 + 全民健身”双重立意。"
+            },
+            {"id": "e-pb10", "title": "经典环保类高分范文（垃圾分类与绿色低碳生活）", "prompt": "题干情景：图画展现社区居民自觉将垃圾投入可回收、有害及厨余分类垃圾桶，环境整洁优美。", "en": "As is vividly illustrated in the cartoon, community residents are carefully sorting household waste into clearly labeled recycling bins, leaving the neighborhood clean and pleasant. This scene underscores the growing public commitment to a green and low-carbon lifestyle.\n\nPracticing waste sorting and resource conservation brings profound benefits. On the one hand, recycling reusable materials significantly reduces landfill pressure and curbs pollution at the source. On the other hand, everyday eco-friendly habits raise environmental awareness across generations, fostering a shared sense of responsibility toward our planet.\n\nTo build a truly sustainable future, both policy guidance and individual action are indispensable. While governments should improve recycling infrastructure, citizens ought to treat green living as a daily norm. Only in this way can humanity live in lasting harmony with nature.", "zh": "如漫画生动所示，社区居民正认真地将生活垃圾分类投入标识清晰的回收箱，使社区环境整洁宜人。这一场景凸显了公众对绿色低碳生活方式日益增长的践行意愿。\n\n践行垃圾分类与资源节约带来了深远益处。一方面，回收可再利用材料显著减轻了填埋压力并从源头遏制了污染；另一方面，日常环保习惯代代相传地提升了环境意识，培养了守护地球的共同责任感。\n\n为建设真正可持续的未来，政策引导与个人行动缺一不可。政府应完善回收基础设施，而市民也应将绿色生活视为日常规范。唯有如此，人类才能与自然实现持久和谐共生。", "highlights": "得分亮点：结构紧凑，精准运用 curb pollution at the source、recycling infrastructure、live in lasting harmony with nature 等高分搭配。"}
+          ]
+        },
+        {
+          id: "pb-society-virtue",
+          part: "B",
+          name: "人际关系与社会公德",
+          shortName: "人际与社会公德",
+          trend: "团队合作 / 诚信 / 代际沟通经典考点",
+          desc: "考查人与人之间的信任、团队协作、孝亲敬老、互助友善与社会责任感，常以对比或对话型漫画呈现。",
+          vocab: [
+            { id: "v-pb26", word: "cooperation", pos: "n.", meaning: "合作，协作", example: "Effective cooperation enables team members to accomplish complex tasks efficiently.", note: "动词 cooperate" },
+            { id: "v-pb27", word: "integrity", pos: "n.", meaning: "正直；诚实守信", example: "Integrity serves as the cornerstone of healthy interpersonal relationships.", note: "替换 honesty" },
+            { id: "v-pb28", word: "mutual", pos: "adj.", meaning: "相互的，共同的", example: "Mutual trust and respect are indispensable for harmonious communication.", note: "mutual understanding / benefit" },
+            { id: "v-pb29", word: "harmonious", pos: "adj.", meaning: "和谐的，融洽的", example: "Open dialogue helps build a harmonious atmosphere within families and workplaces.", note: "名词 harmony" },
+            { id: "v-pb30", word: "empathy", pos: "n.", meaning: "共情，同理心", example: "Showing empathy allows us to understand others' perspectives and resolve conflicts.", note: "人际沟通提分词" },
+            { id: "v-pb31", word: "obligation", pos: "n.", meaning: "义务，责任", example: "Caring for elderly parents is both a moral obligation and a cherished tradition.", note: "代际/社会责任话题" }
+          ,
+            {"id": "v-pb58", "word": "synergy", "pos": "n.", "meaning": "协同效应，合力", "example": "Cross-department teamwork creates synergy that drives innovation.", "note": "团队合作高级词"},
+            {"id": "v-pb59", "word": "solidarity", "pos": "n.", "meaning": "团结，一致", "example": "Social solidarity helps communities overcome unexpected crises.", "note": "互助团结话题"}],
+          phrases: [
+            { id: "p-pb23", phrase: "join hands / make joint efforts", meaning: "携手合作 / 共同努力" },
+            { id: "p-pb24", phrase: "bridge the generation gap", meaning: "消除代沟" },
+            { id: "p-pb25", phrase: "put oneself in others' shoes", meaning: "换位思考，设身处地" },
+            { id: "p-pb26", phrase: "win-win cooperation", meaning: "合作共赢" },
+            { id: "p-pb27", phrase: "shoulder one's social responsibility", meaning: "肩负起社会责任" },
+            { id: "p-pb28", phrase: "mutual trust and understanding", meaning: "相互信任与理解" }
+          ,
+            {"id": "p-pb50", "phrase": "pull together in times of trouble", "meaning": "同舟共济"},
+            {"id": "p-pb51", "phrase": "live up to one's expectations", "meaning": "不负众望"}],
+          sentences: [
+            { id: "s-pb12", stage: "哲理点题句", en: "No individual is an island; genuine progress can only be achieved through mutual trust and win-win cooperation.", zh: "没有人是一座孤岛；真正的进步唯有通过相互信任与合作共赢才能实现。" },
+            { id: "s-pb13", stage: "原因分析句", en: "In a fast-paced digital era, face-to-face communication is often replaced by brief messages, inadvertently widening emotional distances.", zh: "在快节奏的数字时代，面对面交流常被简短的电子信息取代，无意间拉大了情感距离。" },
+            { id: "s-pb14", stage: "总结升华句", en: "By practicing empathy and honesty in daily interactions, we can weave a warmer and more trustworthy society.", zh: "通过在日常交往中践行同理心与诚信，我们能够编织一个更加温暖且值得信赖的社会。" }
+          ,
+            {"id": "s-pb27", "stage": "团队协作", "en": "Individual strength is finite, whereas united teamwork generates synergy capable of overcoming any challenge.", "zh": "个人的力量是有限的，而团结协作能产生克服任何挑战的合力。"}],
+          essays: [
+            {
+              id: "e-pb4",
+              title: "经典人际关系类示范范文（科技时代的沟通与陪伴）",
+              prompt: "题干情景：图画展现一家人或朋友围坐聚餐，却各自低头看手机，彼此之间缺乏交流。要求描述图画、阐释寓意并给出建议。",
+              en: `As is vividly depicted in the cartoon, a group of family members are seated around a dinner table, yet instead of conversing with one another, each person is absorbed in a smartphone. This thought-provoking scene highlights a growing social concern: digital devices are eroding genuine face-to-face communication.
+
+Several factors contribute to this phenomenon. In a fast-paced era, people rely heavily on smartphones for work, news, and entertainment, making it hard to disconnect even during family gatherings. However, neglecting real-life interaction weakens emotional bonds and widens the generation gap. True companionship requires undivided attention rather than mere physical presence.
+
+To reverse this trend, conscious efforts are essential. We should establish "screen-free" moments during meals and put ourselves in our loved ones' shoes. Only by prioritizing sincere communication over virtual distractions can we foster warmer and more harmonious relationships.`,
+              zh: `如漫画所生动描绘，一家人围坐在餐桌旁，然而他们并未彼此交谈，而是各自低头专注于智能手机。这一发人深省的场景揭示了一个日益突出的社会现象：数字设备正在侵蚀真诚的面对面交流。
+
+这一现象由多种因素导致。在快节奏的时代，人们在工作、获取资讯和娱乐方面高度依赖手机，甚至在家庭聚会时也难以抽离。然而，忽视现实中的互动会削弱情感纽带并拉大代沟。真正的陪伴需要全心投入，而不仅仅是身体上的在场。
+
+要扭转这一趋势，有意识的努力至关重要。我们应在用餐时设立“无屏幕”时段，并多站在亲人的角度换位思考。唯有将真诚沟通置于虚拟消遣之上，我们才能营造更加温暖和谐的人际关系。`,
+              highlights: "得分亮点：紧扣“低头族与亲情沟通”经典社会公德/人际话题，自然运用 absorbed in、erode、undivided attention、put ourselves in others' shoes 等高分表达。"
+            }
+          ]
+        },
+        {
+          id: "pb-education",
+          part: "B",
+          name: "教育读书与终身学习",
+          shortName: "教育与终身学习",
+          trend: "2022 跨专业讲座真题核心考点",
+          desc: "围绕校园学习、跨学科视野（2022真题）、纸质与数字阅读、理论与实践结合、终身学习意识等教育类核心主题。",
+          vocab: [
+            { id: "v-pb37", word: "interdisciplinary", pos: "adj.", meaning: "跨学科的", example: "Interdisciplinary lectures broaden students' academic perspectives beyond their majors.", note: "2022真题核心提分词" },
+            { id: "v-pb38", word: "enlighten", pos: "v.", meaning: "启发，开导", example: "Reading classic literature can enlighten our minds and enrich our inner world.", note: "读书类高频动词" },
+            { id: "v-pb39", word: "acquire", pos: "v.", meaning: "获得，学到（知识/技能）", example: "College students should acquire both theoretical knowledge and practical skills.", note: "替换 learn / get" },
+            { id: "v-pb40", word: "curiosity", pos: "n.", meaning: "好奇心，求知欲", example: "Intellectual curiosity drives learners to explore unfamiliar fields.", note: "学习动力类名词" },
+            { id: "v-pb41", word: "lifelong", pos: "adj.", meaning: "终身的", example: "Embracing lifelong learning is essential in a rapidly evolving job market.", note: "lifelong learning" },
+            { id: "v-pb42", word: "comprehensive", pos: "adj.", meaning: "全面的，综合的", example: "A comprehensive education fosters critical thinking and creativity.", note: "教育目标高频词" }
+          ],
+          phrases: [
+            { id: "p-pb30", phrase: "broaden one's intellectual horizons", meaning: "拓宽知识视野" },
+            { id: "p-pb31", phrase: "combine theory with practice", meaning: "将理论与实践相结合" },
+            { id: "p-pb32", phrase: "cultivate critical thinking", meaning: "培养批判性思维" },
+            { id: "p-pb33", phrase: "step out of one's comfort zone", meaning: "走出舒适区（2022跨学科学习）" },
+            { id: "p-pb34", phrase: "thirst for knowledge", meaning: "求知欲，对知识的渴望" }
+          ],
+          sentences: [
+            { id: "s-pb16", stage: "跨界学习句", en: "Stepping out of one's academic comfort zone to embrace interdisciplinary knowledge is vital for cultivating well-rounded talents.", zh: "走出学术舒适区、拥抱跨学科知识对于培养全面发展的人才至关重要。" },
+            { id: "s-pb17", stage: "读书意义句", en: "Reading does not merely transmit factual information; rather, it enlightens the mind and sharpens critical thinking.", zh: "阅读不仅仅传递事实信息，更重要的是它能启迪心智并磨砺批判性思维。" },
+            { id: "s-pb18", stage: "教育总结句", en: "Only when students combine theoretical study with active exploration can they adapt to a knowledge-driven society.", zh: "唯有当学生将理论学习与积极探索相结合时，他们才能适应知识驱动型社会。" }
+          ],
+          essays: [
+            {
+              id: "e-pb5",
+              title: "2022年考研英语一 Part B 真题示范范文（跨专业讲座与视野拓展）",
+              prompt: "题干情景：校园讲座海报前，一名女生认为“非本专业讲座去听一听能开拓视野”，另一名女生则认为“不是本专业的，听了也没用”。",
+              en: `As is vividly portrayed in the cartoon, two female students are standing before a lecture poster. One student enthusiastically suggests attending the talk to broaden their horizons, whereas the other dismisses it as useless simply because it falls outside their major. This contrast reflects a common debate among college students regarding interdisciplinary learning.
+
+From my perspective, stepping out of one's specialized field is indispensable for personal and academic growth. First, modern real-world problems are increasingly complex and rarely confined to a single discipline; exposure to diverse subjects sparks creativity and cultivates critical thinking. Second, attending varied lectures nurtures intellectual curiosity and helps students discover unexpected passions or career opportunities.
+
+Therefore, university students should maintain an open-minded attitude toward knowledge. Rather than limiting ourselves to narrow exam syllabi, we ought to seize every chance to learn across boundaries and grow into well-rounded individuals.`,
+              zh: `如漫画生动描绘，两名女大学生正站在讲座海报前。一名同学热情建议去听讲座以开阔视野，而另一名同学却认为讲座非本专业而毫无用处。这一对比反映了大学生中关于跨学科学习的常见观念分歧。
+
+在我看来，走出自身专业领域对个人成长与学术进步不可或缺。首先，当今现实问题日益复杂，很少局限于单一学科；接触多元学科能激发创造力并培养批判性思维。其次，参加各类讲座能涵养求知欲，帮助学生发现意想不到的兴趣或职业机遇。
+
+因此，大学生应对知识保持开放心态。我们不应将自己局限于狭隘的考纲之中，而应抓住每一次跨界学习的机会，成长为全面发展的人才。`,
+              highlights: "得分亮点：精准捕捉对话漫画中的观念冲突，紧扣 interdisciplinary、broaden horizons、well-rounded individuals 等教育核心高分表达。"
+            }
+          ]
+        },
+        {
+          id: "pb-economy-livelihood",
+          part: "B",
+          name: "民生经济与消费升级",
+          shortName: "民生经济与消费",
+          trend: "2025 耐用消费品表格真题考点",
+          desc: "涵盖2025“居民耐用消费品拥有量增长”、居民收入与生活品质提升、理性消费、乡村振兴与就业创业等民生经济话题。",
+          vocab: [
+            { id: "v-pb18", word: "prosperity", pos: "n.", meaning: "繁荣，兴旺", example: "Economic prosperity has significantly improved residents' living standards.", note: "2025民生消费原因分析" },
+            { id: "v-pb43", word: "consumption", pos: "n.", meaning: "消费，消耗", example: "The upgrading of household consumption reflects growing confidence in the economy.", note: "消费升级核心词" },
+            { id: "v-pb44", word: "durable", pos: "adj.", meaning: "耐用的，持久的", example: "Ownership of durable consumer goods rose steadily over the past decade.", note: "2025真题 durable goods 原词" },
+            { id: "v-pb45", word: "disposable", pos: "adj.", meaning: "可支配的；一次性的", example: "Rising disposable income enables families to invest in higher-quality appliances.", note: "disposable income 可支配收入" },
+            { id: "v-pb46", word: "living standard", pos: "n. phr.", meaning: "生活水平", example: "Continuous policy support has elevated rural and urban living standards.", note: "民生改善必用" }
+          ],
+          phrases: [
+            { id: "p-pb35", phrase: "consumption upgrading", meaning: "消费升级" },
+            { id: "p-pb36", phrase: "disposable income", meaning: "可支配收入" },
+            { id: "p-pb37", phrase: "witness a steady growth in", meaning: "见证了……的稳步增长" },
+            { id: "p-pb38", phrase: "narrow the urban-rural gap", meaning: "缩小城乡差距" },
+            { id: "p-pb39", phrase: "boost domestic demand", meaning: "拉动内需" }
+          ],
+          sentences: [
+            { id: "s-pb19", stage: "表格数据描述", en: "As is clearly revealed in the table, the ownership of [消费品] per 100 households rose substantially from [起始数据] in [年份一] to [结束数据] in [年份二].", zh: "如表格清晰所示，每百户家庭[消费品]拥有量从[年份一]年的[起始数据]大幅上升至[年份二]年的[结束数据]。" },
+            { id: "s-pb20", stage: "民生原因分析", en: "This remarkable growth is largely attributable to rising disposable income and the rapid expansion of domestic manufacturing.", zh: "这一显著增长很大程度上归因于居民可支配收入的提高与国内制造业的快速发展。" }
+          ],
+          essays: [
+            {
+              id: "e-pb6",
+              title: "2025年考研英语一 Part B 真题示范范文（表格：居民耐用消费品增长）",
+              prompt: "题干情景：表格展示2014–2023年我国居民平均每百户耐用消费品拥有量（空调、洗衣机、电冰箱）均呈现持续显著增长。",
+              en: `As is clearly revealed in the table above, the ownership of major durable consumer goods per 100 households in China experienced steady growth from 2014 to 2023. Specifically, air conditioners saw the most dramatic surge, while washing machines and refrigerators also maintained consistent upward trends.
+
+Two main factors account for this encouraging change. On the one hand, sustained economic prosperity has boosted residents' disposable income, enabling families to pursue a more comfortable and convenient lifestyle. On the other hand, technological advances and supportive trade-in policies have made high-efficiency home appliances more affordable and accessible, especially in rural areas.
+
+Looking ahead, this trend of consumption upgrading is expected to continue. By encouraging green and smart appliance innovation, society can further elevate people's living standards while driving high-quality economic growth.`,
+              zh: `如上方表格清晰所示，2014年至2023年间，我国居民平均每百户主要耐用消费品拥有量呈现稳步增长。其中空调增长最为显著，洗衣机与电冰箱也保持了持续上升趋势。
+
+这一令人鼓舞的变化主要由两大因素所致。一方面，经济的持续繁荣提升了居民可支配收入，使家庭得以追求更加舒适便捷的生活方式；另一方面，技术进步与以旧换新等惠民政策使高效家电更加实惠易得，在农村地区尤为明显。
+
+展望未来，这一消费升级趋势有望延续。通过鼓励绿色与智能家电创新，社会不仅能进一步提高人民生活水平，还能推动经济高质量发展。`,
+              highlights: "得分亮点：紧扣2025年英语一首次纯表格命题，准确提炼“空调增幅最大+冰洗稳步上升”的宏观特征，原因分析落地“可支配收入+产业政策”。"
+            }
+          ]
+        },
+        {
+          id: "pb-chart-skills",
+          part: "B",
+          name: "图表数据与图文融合专项",
+          shortName: "图表数据专项",
+          trend: "2024–2026 连续三年命题新范式",
+          desc: "专攻考研英语一近年新增的柱状图、饼图、表格及双图表作文！系统梳理“增减变化、占比分布、极值对比、原因衔接”的高分万能语言。",
+          vocab: [
+            { id: "v-pb14", word: "popularity", pos: "n.", meaning: "普及；受欢迎程度", example: "The chart illustrates the growing popularity of smart home appliances.", note: "图表主旨句高频词" },
+            { id: "v-pb47", word: "soar / surge", pos: "v.", meaning: "激增，猛增", example: "The number of urban parks soared from 406 to 670 within just two years.", note: "替换 increase sharply" },
+            { id: "v-pb48", word: "decline / drop", pos: "v./n.", meaning: "下降，减少", example: "The proportion of reluctant consumers showed a gradual decline.", note: "下降趋势核心词" },
+            { id: "v-pb49", word: "fluctuate", pos: "v.", meaning: "波动，起伏", example: "Although the figure fluctuated slightly, the overall trend remained upward.", note: "折线图描述必背" },
+            { id: "v-pb50", word: "proportion", pos: "n.", meaning: "比例，占比", example: "Safety concerns occupy the largest proportion, accounting for 46.3%.", note: "替换 percentage" },
+            { id: "v-pb51", word: "respectively", pos: "adv.", meaning: "各自地，分别地", example: "Full and partial acceptance stood at 39.3% and 32.8% respectively.", note: "双数据并列神器" }
+          ],
+          phrases: [
+            { id: "p-pb11", phrase: "account for ... percent", meaning: "占据……百分比（饼图/柱状图必用）" },
+            { id: "p-pb12", phrase: "witness a dramatic surge in", meaning: "见证了……的急剧增长" },
+            { id: "p-pb40", phrase: "rank first / top the list", meaning: "位居第一 / 名列榜首" },
+            { id: "p-pb41", phrase: "followed closely by", meaning: "紧随其后的是……" },
+            { id: "p-pb42", phrase: "remain relatively stable", meaning: "保持相对稳定" },
+            { id: "p-pb43", phrase: "by contrast / conversely", meaning: "相比之下 / 相反地" }
+          ],
+          sentences: [
+            { id: "s-pb21", stage: "饼图占比句", en: "According to the pie chart, [类别A] accounts for the largest share at [比例A], followed by [类别B] ([比例B]) and [类别C] ([比例C]).", zh: "根据饼图，[类别A]占据最大份额，达[比例A]，其次是[类别B]（[比例B]）和[类别C]（[比例C]）。" },
+            { id: "s-pb22", stage: "柱状/折线增长", en: "During the period from [年份一] to [年份二], the figure for [指标] witnessed a remarkable surge from [数据一] to [数据二].", zh: "在[年份一]至[年份二]期间，[指标]的数据从[数据一]显著跃升至[数据二]。" },
+            { id: "s-pb23", stage: "过渡归纳句", en: "Simple as the statistics may seem, the profound social implications behind them deserve our close attention.", zh: "尽管这些统计数据看似简单，但其背后的深刻社会寓意值得我们密切关注。" }
+          ],
+          essays: [
+            {
+              id: "e-pb7",
+              title: "双图表/图文融合通用高分模版示范（段落拆解）",
+              prompt: "适用场景：任何包含“图画+图表”或“饼图+柱状图”的考研英语一 Part B 新题型。",
+              en: `As is vividly illustrated in the chart(s) above, noticeable shifts have taken place in [主题领域] over recent years. Specifically, [主体一数据描述] accounted for [比例/数值], whereas [主体二数据对比] ranked second at [比例/数值]. Simple as these statistics may seem, the underlying social trend deserves our careful reflection.
+
+Two primary reasons can explain this phenomenon. First and foremost, rapid socioeconomic development and technological innovation have reshaped people's daily habits and expectations. In addition, growing public awareness and supportive policies have played an indispensable role in accelerating this transformation.
+
+Taking all factors into account, we should view this trend rationally. While embracing the positive momentum, relevant authorities and individuals ought to address existing concerns through concrete measures. Only in this way can we achieve sustainable and balanced progress.`,
+              zh: `如上方图表生动所示，近年来[主题领域]发生了显著变化。具体而言，[主体一]占比达[比例/数值]，而[主体二]以[比例/数值]位居第二。尽管这些数据看似简单，其背后的社会趋势却值得我们深思。
+
+这一现象主要由两大原因所致。首先，快速的经济社会发展与技术创新重塑了人们的日常习惯与期望；此外，公众意识的提升与扶持政策也在加速这一转型中发挥了不可或缺的作用。
+
+综合来看，我们应当理性看待这一趋势。在拥抱积极势头的同时，有关部门与个人应采取切实措施解决现存顾虑。唯有如此，我们才能实现可持续且均衡的进步。`,
+              highlights: "得分亮点：可直接作为 2024–2026 图表新题型的三段式骨架，替换方括号内容即可快速成文。"
+            }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "kaoyan_eng1_writing_studio_v3";
+    const LEGACY_KEY = "kaoyan_eng1_writing_studio_v2";
+    let appData = loadData();
+    let activeCatId = appData.categories[0].id;
+    let activeSubTab = "vocab"; // vocab | phrases | sentences | essays
+    let activeFilter = "all"; // all | unmastered | mastered | custom
+    let searchQuery = "";
+    let masteredSet = new Set(appData.masteredIds || []);
+    let parsedPreviewItems = [];
+    let studyQueue = [];
+    let studyIndex = 0;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+            return parsed;
+          }
+        }
+        // Migrate custom items & masteredIds from v1 if present
+        const base = JSON.parse(JSON.stringify({ categories: INITIAL_DATA.categories, masteredIds: [] }));
+        const oldRaw = localStorage.getItem(LEGACY_KEY) || localStorage.getItem("kaoyan_eng1_writing_studio_v1");
+        if (oldRaw) {
+          const old = JSON.parse(oldRaw);
+          if (old && Array.isArray(old.categories)) {
+            base.masteredIds = old.masteredIds || [];
+            old.categories.forEach(oc => {
+              const target = base.categories.find(bc => bc.id === oc.id);
+              if (target) {
+                (oc.vocab || []).filter(x => x.isCustom).forEach(x => target.vocab.unshift(x));
+                (oc.phrases || []).filter(x => x.isCustom).forEach(x => target.phrases.unshift(x));
+                (oc.sentences || []).filter(x => x.isCustom).forEach(x => target.sentences.unshift(x));
+                (oc.essays || []).filter(x => x.isCustom).forEach(x => target.essays.unshift(x));
+              } else if (oc.isCustom) {
+                base.categories.push(oc);
+              }
+            });
+          }
+        }
+        return base;
+      } catch (e) {
+        console.warn("localStorage unavailable, using in-memory data");
+      }
+      return JSON.parse(JSON.stringify({ categories: INITIAL_DATA.categories, masteredIds: [] }));
+    }
+
+    function saveData() {
+      appData.masteredIds = Array.from(masteredSet);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        // Ignore storage quota / sandbox restriction
+      }
+    }
+
+    function getActiveCategory() {
+      return appData.categories.find(c => c.id === activeCatId) || appData.categories[0];
+    }
+
+    // =========================================================================
+    // 3. UTILITIES (Toast, Copy, TTS, HTML Escape)
+    // =========================================================================
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatSlots(text) {
+      return esc(text).replace(/\[([^\]]+)\]/g, '<span class="slot-highlight">[$1]</span>');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 2600);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("已复制到剪贴板")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("已复制到剪贴板");
+      } catch (e) {
+        showToast("复制失败，请手动选中复制");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("当前浏览器不支持语音朗读");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/\[|\]/g, "");
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = "en-US";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // 4. RENDERING
+    // =========================================================================
+    function renderSidebar() {
+      const navA = document.getElementById("navPartA");
+      const navB = document.getElementById("navPartB");
+      navA.innerHTML = "";
+      navB.innerHTML = "";
+
+      let totalLearnable = 0;
+      let totalMastered = 0;
+
+      appData.categories.forEach(cat => {
+        const count = cat.vocab.length + cat.phrases.length + cat.sentences.length + cat.essays.length;
+        const learnableIds = [...cat.vocab, ...cat.phrases, ...cat.sentences].map(i => i.id);
+        totalLearnable += learnableIds.length;
+        learnableIds.forEach(id => { if (masteredSet.has(id)) totalMastered++; });
+
+        const btn = document.createElement("button");
+        btn.className = "nav-item" + (cat.id === activeCatId && !searchQuery ? " active" : "");
+        btn.innerHTML = `
+          <span class="nav-item-left">
+            <span class="nav-item-label">${esc(cat.shortName)}</span>
+          </span>
+          <span class="nav-count">${count}</span>
+        `;
+        btn.addEventListener("click", () => {
+          activeCatId = cat.id;
+          if (searchQuery) {
+            searchQuery = "";
+            document.getElementById("searchInput").value = "";
+            document.getElementById("searchClear").style.display = "none";
+          }
+          closeMobileSidebar();
+          renderAll();
+        });
+
+        if (cat.part === "A") navA.appendChild(btn);
+        else navB.appendChild(btn);
+      });
+
+      document.getElementById("progressText").textContent = `${totalMastered} / ${totalLearnable}`;
+      const pct = totalLearnable > 0 ? Math.round((totalMastered / totalLearnable) * 100) : 0;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function renderCatHeader() {
+      const el = document.getElementById("catHeader");
+      if (searchQuery.trim()) {
+        el.innerHTML = `
+          <div class="cat-badges"><span class="badge badge-trend">全库检索模式</span></div>
+          <h2 class="cat-title">搜索：“${esc(searchQuery)}”</h2>
+          <p class="cat-desc">正在全部分类（Part A 小作文与 Part B 大作文）中实时匹配高分单词、短语、句型与真题范文。</p>
+        `;
+        return;
+      }
+
+      const cat = getActiveCategory();
+      const partBadge = cat.part === "A"
+        ? '<span class="badge badge-part-a">Part A · 小作文（10分 / ~100词）</span>'
+        : '<span class="badge badge-part-b">Part B · 大作文（20分 / 160–200词）</span>';
+
+      el.innerHTML = `
+        <div class="cat-header-top">
+          <div>
+            <div class="cat-badges">
+              ${partBadge}
+              <span class="badge badge-trend">${esc(cat.trend)}</span>
+              ${cat.isCustom ? '<span class="badge badge-custom">自定义分类</span>' : ''}
+            </div>
+            <h2 class="cat-title">${esc(cat.name)}</h2>
+            <p class="cat-desc">${esc(cat.desc)}</p>
+          </div>
+          ${cat.isCustom ? '<button class="btn btn-outline" id="deleteCatBtn" style="color:var(--rose); border-color:var(--rose-soft); font-size:12.5px; padding:6px 12px;">删除该分类</button>' : ''}
+        </div>
+      `;
+      const delCatBtn = document.getElementById("deleteCatBtn");
+      if (delCatBtn) {
+        delCatBtn.addEventListener("click", () => {
+          appData.categories = appData.categories.filter(c => c.id !== cat.id);
+          activeCatId = appData.categories[0].id;
+          saveData();
+          showToast("已删除自定义分类：" + cat.shortName);
+          renderAll();
+        });
+      }
+    }
+
+    function getFilteredList(items) {
+      return items.filter(item => {
+        if (activeFilter === "mastered" && !masteredSet.has(item.id)) return false;
+        if (activeFilter === "unmastered" && masteredSet.has(item.id)) return false;
+        if (activeFilter === "custom" && !item.isCustom) return false;
+        if (searchQuery.trim()) {
+          const q = searchQuery.trim().toLowerCase();
+          const blob = JSON.stringify(item).toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderSubtabs() {
+      let vocabList = [], phrasesList = [], sentencesList = [], essaysList = [];
+      if (searchQuery.trim()) {
+        appData.categories.forEach(c => {
+          vocabList.push(...c.vocab.map(x => ({ ...x, _catName: c.shortName })));
+          phrasesList.push(...c.phrases.map(x => ({ ...x, _catName: c.shortName })));
+          sentencesList.push(...c.sentences.map(x => ({ ...x, _catName: c.shortName })));
+          essaysList.push(...c.essays.map(x => ({ ...x, _catName: c.shortName })));
+        });
+      } else {
+        const cat = getActiveCategory();
+        vocabList = cat.vocab;
+        phrasesList = cat.phrases;
+        sentencesList = cat.sentences;
+        essaysList = cat.essays;
+      }
+
+      document.getElementById("countVocab").textContent = getFilteredList(vocabList).length;
+      document.getElementById("countPhrases").textContent = getFilteredList(phrasesList).length;
+      document.getElementById("countSentences").textContent = getFilteredList(sentencesList).length;
+      document.getElementById("countEssays").textContent = getFilteredList(essaysList).length;
+
+      document.querySelectorAll(".subtab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.type === activeSubTab);
+      });
+      document.querySelectorAll(".pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === activeFilter);
+      });
+
+      return { vocabList, phrasesList, sentencesList, essaysList };
+    }
+
+    function renderItems(lists) {
+      const container = document.getElementById("itemsContainer");
+      const rawItems = lists[activeSubTab + "List"] || [];
+      const items = getFilteredList(rawItems);
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p style="font-size:15px; font-weight:600; color:var(--text-secondary); margin-bottom:6px;">当前筛选下暂无条目</p>
+            <p style="font-size:13px;">你可以切换筛选条件，或点击右上角「手动添加」/「文档智能识别」扩充你的专属语料库。</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (activeSubTab === "vocab") {
+        container.className = "cards-grid";
+        container.innerHTML = items.map(item => renderVocabCard(item)).join("");
+      } else if (activeSubTab === "phrases") {
+        container.className = "cards-grid";
+        container.innerHTML = items.map(item => renderPhraseCard(item)).join("");
+      } else if (activeSubTab === "sentences") {
+        container.className = "cards-list";
+        container.innerHTML = items.map(item => renderSentenceCard(item)).join("");
+      } else {
+        container.className = "cards-list";
+        container.innerHTML = items.map(item => renderEssayCard(item)).join("");
+      }
+
+      bindItemEvents();
+    }
+
+    function renderActionButtons(item, copyContent, speakContent) {
+      const isMastered = masteredSet.has(item.id);
+      return `
+        <div class="card-actions">
+          ${speakContent ? `<button class="icon-btn speak-btn" data-speak="${esc(speakContent)}" title="朗读发音">🔊</button>` : ""}
+          <button class="icon-btn copy-btn" data-copy="${esc(copyContent)}" title="复制">📋</button>
+          ${activeSubTab !== "essays" ? `<button class="icon-btn master-btn ${isMastered ? "active-master" : ""}" data-id="${esc(item.id)}" title="${isMastered ? "取消已掌握" : "标记已掌握"}">✓</button>` : ""}
+          ${item.isCustom ? `<button class="icon-btn delete-btn" data-del-id="${esc(item.id)}" title="删除自定义条目">🗑</button>` : ""}
+        </div>
+      `;
+    }
+
+    function renderVocabCard(item) {
+      const isMastered = masteredSet.has(item.id);
+      return `
+        <article class="item-card ${isMastered ? "mastered" : ""}">
+          <div class="card-top">
+            <div class="word-head">
+              <span class="word-text">${esc(item.word)}</span>
+              ${item.pos ? `<span class="pos-tag">${esc(item.pos)}</span>` : ""}
+              ${item.isCustom ? `<span class="badge badge-custom">自定义</span>` : ""}
+              ${item._catName ? `<span class="pos-tag">${esc(item._catName)}</span>` : ""}
+            </div>
+            ${renderActionButtons(item, item.word, item.word)}
+          </div>
+          <div class="meaning-text">${esc(item.meaning)}</div>
+          ${item.example ? `<div class="example-box">${esc(item.example)}</div>` : ""}
+          ${item.note ? `<div class="usage-note">💡 ${esc(item.note)}</div>` : ""}
+        </article>
+      `;
+    }
+
+    function renderPhraseCard(item) {
+      const isMastered = masteredSet.has(item.id);
+      return `
+        <article class="item-card ${isMastered ? "mastered" : ""}">
+          <div class="card-top">
+            <div class="word-head">
+              <span class="word-text" style="font-size:15.5px;">${esc(item.phrase)}</span>
+              ${item.isCustom ? `<span class="badge badge-custom">自定义</span>` : ""}
+              ${item._catName ? `<span class="pos-tag">${esc(item._catName)}</span>` : ""}
+            </div>
+            ${renderActionButtons(item, item.phrase, item.phrase)}
+          </div>
+          <div class="meaning-text">${esc(item.meaning)}</div>
+          ${item.example ? `<div class="example-box">${esc(item.example)}</div>` : ""}
+        </article>
+      `;
+    }
+
+    function renderSentenceCard(item) {
+      const isMastered = masteredSet.has(item.id);
+      return `
+        <article class="item-card ${isMastered ? "mastered" : ""}">
+          <div class="card-top">
+            <div class="word-head">
+              <span class="sentence-stage">${esc(item.stage || "通用高分句")}</span>
+              ${item.isCustom ? `<span class="badge badge-custom">自定义</span>` : ""}
+              ${item._catName ? `<span class="pos-tag">${esc(item._catName)}</span>` : ""}
+            </div>
+            ${renderActionButtons(item, item.en, item.en)}
+          </div>
+          <div class="sentence-en">${formatSlots(item.en)}</div>
+          ${item.zh ? `<div class="sentence-zh">${esc(item.zh)}</div>` : ""}
+        </article>
+      `;
+    }
+
+    function renderEssayCard(item) {
+      const wordCount = item.en.trim().split(/\s+/).length;
+      return `
+        <article class="essay-card">
+          <div class="essay-header">
+            <div>
+              <h3 class="essay-title">${esc(item.title)}</h3>
+              <span class="pos-tag" style="margin-top:4px; display:inline-block;">约 ${wordCount} 词</span>
+              ${item._catName ? `<span class="pos-tag">${esc(item._catName)}</span>` : ""}
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-outline toggle-trans-btn" style="padding:5px 10px; font-size:12.5px;">显示/隐藏译文</button>
+              <button class="btn btn-outline copy-btn" data-copy="${esc(item.en)}" style="padding:5px 10px; font-size:12.5px;">复制范文</button>
+            </div>
+          </div>
+          ${item.prompt ? `<div class="essay-prompt">${esc(item.prompt)}</div>` : ""}
+          <div class="essay-body">${esc(item.en)}</div>
+          ${item.highlights ? `<div class="essay-highlights">✨ ${esc(item.highlights)}</div>` : ""}
+          ${item.zh ? `<div class="essay-translation"><strong>参考译文：</strong>\n${esc(item.zh)}</div>` : ""}
+        </article>
+      `;
+    }
+
+    function bindItemEvents() {
+      document.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", () => copyText(btn.dataset.copy));
+      });
+      document.querySelectorAll(".speak-btn").forEach(btn => {
+        btn.addEventListener("click", () => speakText(btn.dataset.speak));
+      });
+      document.querySelectorAll(".master-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          if (masteredSet.has(id)) masteredSet.delete(id);
+          else masteredSet.add(id);
+          saveData();
+          renderAll();
+        });
+      });
+      document.querySelectorAll(".delete-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.delId;
+          appData.categories.forEach(c => {
+            c.vocab = c.vocab.filter(x => x.id !== id);
+            c.phrases = c.phrases.filter(x => x.id !== id);
+            c.sentences = c.sentences.filter(x => x.id !== id);
+          });
+          masteredSet.delete(id);
+          saveData();
+          showToast("已删除自定义条目");
+          renderAll();
+        });
+      });
+      document.querySelectorAll(".toggle-trans-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const card = btn.closest(".essay-card");
+          const trans = card.querySelector(".essay-translation");
+          if (trans) trans.classList.toggle("open");
+        });
+      });
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderCatHeader();
+      const lists = renderSubtabs();
+      renderItems(lists);
+    }
+
+    // =========================================================================
+    // 5. MANUAL ADD MODAL
+    // =========================================================================
+    function populateCategorySelect(selectEl, selectedId) {
+      selectEl.innerHTML = appData.categories.map(c =>
+        `<option value="${esc(c.id)}" ${c.id === selectedId ? "selected" : ""}>Part ${c.part} · ${esc(c.name)}</option>`
+      ).join("");
+    }
+
+    function renderAddFields() {
+      const type = document.getElementById("addType").value;
+      const box = document.getElementById("addFieldsContainer");
+      if (type === "vocab") {
+        box.innerHTML = `
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="fWord">英文单词 *</label>
+              <input class="form-control" id="fWord" required placeholder="例如：resilience" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fPos">词性</label>
+              <input class="form-control" id="fPos" placeholder="例如：n. / v. / adj." />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fMeaning">中文释义 *</label>
+            <input class="form-control" id="fMeaning" required placeholder="例如：韧性；抗压复原力" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fExample">高分例句（选填）</label>
+            <input class="form-control" id="fExample" placeholder="例如：Resilience helps young people overcome setbacks." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fNote">用法/替换提示（选填）</label>
+            <input class="form-control" id="fNote" placeholder="例如：可搭配 build resilience" />
+          </div>
+        `;
+      } else if (type === "phrases") {
+        box.innerHTML = `
+          <div class="form-group">
+            <label class="form-label" for="fPhrase">英文短语 / 搭配 *</label>
+            <input class="form-control" id="fPhrase" required placeholder="例如：attach great importance to" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fMeaning">中文释义 *</label>
+            <input class="form-control" id="fMeaning" required placeholder="例如：高度重视……" />
+          </div>
+        `;
+      } else if (type === "sentences") {
+        box.innerHTML = `
+          <div class="form-group">
+            <label class="form-label" for="fStage">句型功能标签</label>
+            <input class="form-control" id="fStage" placeholder="例如：图画描述段 / 建议措施 / 开篇点题" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fEn">英文句型（可用 [占位符] 标注可替换部分） *</label>
+            <textarea class="form-control" id="fEn" required placeholder="例如：It is advisable for [对象] to [做法] in advance."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fZh">中文翻译（选填）</label>
+            <textarea class="form-control" id="fZh" placeholder="例如：建议[对象]提前[做法]。"></textarea>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="form-group">
+            <label class="form-label" for="fEssayTitle">范文标题 *</label>
+            <input class="form-control" id="fEssayTitle" required placeholder="例如：2027模拟·人工智能与教育" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fEssayPrompt">题干情景摘要（选填）</label>
+            <input class="form-control" id="fEssayPrompt" placeholder="简述题干要求..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fEssayEn">英文范文正文 *</label>
+            <textarea class="form-control" id="fEssayEn" rows="6" required placeholder="粘贴或输入完整英文范文..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fEssayZh">参考中文译文（选填）</label>
+            <textarea class="form-control" id="fEssayZh" rows="4" placeholder="粘贴中文译文..."></textarea>
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById("openAddModalBtn").addEventListener("click", () => {
+      populateCategorySelect(document.getElementById("addCategory"), activeCatId);
+      document.getElementById("addType").value = activeSubTab;
+      renderAddFields();
+      document.getElementById("addModalBackdrop").classList.add("open");
+    });
+
+    document.getElementById("addType").addEventListener("change", renderAddFields);
+
+    document.getElementById("addItemForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const catId = document.getElementById("addCategory").value;
+      const type = document.getElementById("addType").value;
+      const cat = appData.categories.find(c => c.id === catId);
+      if (!cat) return;
+
+      const id = "custom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+      if (type === "vocab") {
+        cat.vocab.unshift({
+          id,
+          word: document.getElementById("fWord").value.trim(),
+          pos: document.getElementById("fPos").value.trim(),
+          meaning: document.getElementById("fMeaning").value.trim(),
+          example: document.getElementById("fExample").value.trim(),
+          note: document.getElementById("fNote").value.trim(),
+          isCustom: true
+        });
+      } else if (type === "phrases") {
+        cat.phrases.unshift({
+          id,
+          phrase: document.getElementById("fPhrase").value.trim(),
+          meaning: document.getElementById("fMeaning").value.trim(),
+          isCustom: true
+        });
+      } else if (type === "sentences") {
+        cat.sentences.unshift({
+          id,
+          stage: document.getElementById("fStage").value.trim() || "自定义句型",
+          en: document.getElementById("fEn").value.trim(),
+          zh: document.getElementById("fZh").value.trim(),
+          isCustom: true
+        });
+      } else {
+        cat.essays.unshift({
+          id,
+          title: document.getElementById("fEssayTitle").value.trim(),
+          prompt: document.getElementById("fEssayPrompt").value.trim(),
+          en: document.getElementById("fEssayEn").value.trim(),
+          zh: document.getElementById("fEssayZh").value.trim(),
+          isCustom: true
+        });
+      }
+
+      saveData();
+      activeCatId = catId;
+      activeSubTab = type;
+      document.getElementById("addModalBackdrop").classList.remove("open");
+      showToast("已成功添加到语料库");
+      renderAll();
+    });
+
+    // =========================================================================
+    // 6. DOCUMENT RECOGNITION & AUTO-IMPORT ENGINE (.txt/.md/.csv/.json/.docx/.pdf)
+    // =========================================================================
+    async function extractDocxText(arrayBuffer) {
+      // Robust ZIP Central Directory + Local Header parser for .docx (handles data descriptors)
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+
+      // Find End of Central Directory (0x06054b50)
+      let eocdOffset = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+
+      const entries = [];
+      if (eocdOffset !== -1) {
+        const cdSize = view.getUint32(eocdOffset + 12, true);
+        const cdOffset = view.getUint32(eocdOffset + 16, true);
+        let ptr = cdOffset;
+        while (ptr < cdOffset + cdSize && ptr + 46 <= bytes.length) {
+          if (view.getUint32(ptr, true) !== 0x02014b50) break;
+          const compMethod = view.getUint16(ptr + 10, true);
+          const compSize = view.getUint32(ptr + 20, true);
+          const nameLen = view.getUint16(ptr + 28, true);
+          const extraLen = view.getUint16(ptr + 30, true);
+          const commentLen = view.getUint16(ptr + 32, true);
+          const localHeaderOffset = view.getUint32(ptr + 42, true);
+          const fileName = new TextDecoder().decode(bytes.slice(ptr + 46, ptr + 46 + nameLen));
+          entries.push({ fileName, compMethod, compSize, localHeaderOffset });
+          ptr += 46 + nameLen + extraLen + commentLen;
+        }
+      }
+
+      const docEntry = entries.find(e => e.fileName === "word/document.xml");
+      if (docEntry) {
+        const lh = docEntry.localHeaderOffset;
+        const lNameLen = view.getUint16(lh + 26, true);
+        const lExtraLen = view.getUint16(lh + 28, true);
+        const dataStart = lh + 30 + lNameLen + lExtraLen;
+        const slice = bytes.slice(dataStart, dataStart + docEntry.compSize);
+        let xmlText = "";
+        if (docEntry.compMethod === 0) {
+          xmlText = new TextDecoder().decode(slice);
+        } else if (docEntry.compMethod === 8 && "DecompressionStream" in window) {
+          const ds = new DecompressionStream("deflate-raw");
+          const writer = ds.writable.getWriter();
+          writer.write(slice);
+          writer.close();
+          const out = await new Response(ds.readable).arrayBuffer();
+          xmlText = new TextDecoder().decode(out);
+        }
+        if (xmlText) {
+          return xmlText
+            .replace(/<\/w:p>/g, "\n")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/[ \t]+/g, " ")
+            .replace(/\n\s+/g, "\n")
+            .trim();
+        }
+      }
+      throw new Error("无法解析 DOCX 内容");
+    }
+
+    async function extractPdfText(arrayBuffer) {
+      // Lightweight pure-JS PDF text stream extractor (supports uncompressed & FlateDecode streams)
+      const bytes = new Uint8Array(arrayBuffer);
+      const raw = new TextDecoder("latin1").decode(bytes);
+      const chunks = [];
+      const streamRegex = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+      let m;
+      while ((m = streamRegex.exec(raw)) !== null) {
+        let content = m[1];
+        // Check preceding dictionary for FlateDecode
+        const headerSlice = raw.slice(Math.max(0, m.index - 200), m.index);
+        if (/\/FlateDecode/.test(headerSlice) && "DecompressionStream" in window) {
+          try {
+            const compressed = new Uint8Array(content.length);
+            for (let i = 0; i < content.length; i++) compressed[i] = content.charCodeAt(i) & 0xff;
+            const ds = new DecompressionStream("deflate");
+            const writer = ds.writable.getWriter();
+            writer.write(compressed);
+            writer.close();
+            const out = await new Response(ds.readable).arrayBuffer();
+            content = new TextDecoder("latin1").decode(out);
+          } catch (e) { continue; }
+        }
+        const tjMatches = content.match(/\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj/g);
+        if (tjMatches) {
+          tjMatches.forEach(t => {
+            const inner = t.replace(/^\(/, "").replace(/\)\s*Tj$/, "").replace(/\\([()\\])/g, "$1");
+            if (/[a-zA-Z0-9\u4e00-\u9fa5]/.test(inner)) chunks.push(inner);
+          });
+        }
+      }
+      const result = chunks.join(" ").replace(/\s{2,}/g, "\n").trim();
+      if (!result) throw new Error("该 PDF 为扫描件或特殊编码，建议复制文本后直接粘贴识别");
+      return result;
+    }
+
+    async function extractImageText(file) {
+      const box = document.getElementById("ocrStatusBox");
+      const thumb = document.getElementById("ocrThumb");
+      const pText = document.getElementById("ocrProgressText");
+      const pBar = document.getElementById("ocrProgressBar");
+
+      const url = URL.createObjectURL(file);
+      thumb.src = url;
+      box.classList.add("active");
+      pText.textContent = "正在加载 OCR 识别引擎...";
+      pBar.style.width = "10%";
+
+      if (typeof Tesseract === "undefined") {
+        box.classList.remove("active");
+        URL.revokeObjectURL(url);
+        throw new Error("OCR 引擎加载失败，请检查网络或直接粘贴文字识别");
+      }
+
+      try {
+        const worker = await Tesseract.createWorker("eng+chi_sim", 1, {
+          logger: m => {
+            if (m.status === "recognizing text") {
+              const pct = Math.max(15, Math.round((m.progress || 0) * 100));
+              pBar.style.width = pct + "%";
+              pText.textContent = `正在识别图片文字 (${pct}%)...`;
+            } else if (m.status) {
+              pText.textContent = "正在初始化语言模型（首次约需几秒）...";
+            }
+          }
+        });
+        const { data } = await worker.recognize(file);
+        await worker.terminate();
+        pBar.style.width = "100%";
+        pText.textContent = "图片识别完成，正在生成小卡片...";
+        setTimeout(() => {
+          box.classList.remove("active");
+          URL.revokeObjectURL(url);
+        }, 1200);
+        const text = (data && data.text ? data.text : "").trim();
+        if (!text) throw new Error("未在图片中检测到清晰文字，请换一张更清晰的图片");
+        return text;
+      } catch (err) {
+        box.classList.remove("active");
+        URL.revokeObjectURL(url);
+        throw err;
+      }
+    }
+
+    function detectCategoryForText(text) {
+      const t = text.toLowerCase();
+      const rules = [
+        { id: "pa-complaint", re: /(complain|dissatisfaction|defective|refund|replacement|unacceptable|blurred)/ },
+        { id: "pa-thanks-apology", re: /(apolog|inconvenience|regret|gratitude|indebted|hospitality|congratulat|reschedule)/ },
+        { id: "pa-invite-notice", re: /(invite|cordially|recruit|candidate|notice|sign up|schedule|ceremony|luster)/ },
+        { id: "pa-inquiry", re: /(inquire|inquiry|arrangement|accommodation|clarify|brochure|schedule)/ },
+        { id: "pa-memo-report", re: /(memo|memorandum|survey|report|summarize|implement|to:\s|from:\s)/ },
+        { id: "pa-rec-app", re: /(recommend|qualified|competent|resume|enclosed|apply for|enthusiastically)/ },
+        { id: "pa-advice", re: /(advisable|proposal|in response to|conducive|feasible|paul|email|suggestion)/ },
+        { id: "pb-chart-skills", re: /(chart|table|pie|bar|soar|surge|fluctuate|proportion|respectively|account for|rank first)/ },
+        { id: "pb-economy-livelihood", re: /(consumption|durable|disposable|living standard|prosperity|economy|rural|demand)/ },
+        { id: "pb-education", re: /(interdisciplinary|enlighten|acquire|curiosity|lifelong|lecture|reading|major|campus)/ },
+        { id: "pb-environment", re: /(sustainab|ecolog|environment|carbon|harmony|nature|livable|park|degradation)/ },
+        { id: "pb-culture-tech", re: /(heritage|culture|rejuvenate|robot|aging|innovat|digital|malfunction|ai )/ },
+        { id: "pb-society-virtue", re: /(cooperat|integrity|mutual|empathy|generation gap|communication|obligation)/ },
+        { id: "pb-growth", re: /(persever|persist|discipline|procrastin|resilien|optimist|cartoon|setback|diligent)/ }
+      ];
+      for (const r of rules) {
+        if (r.re.test(t) && appData.categories.some(c => c.id === r.id)) return r.id;
+      }
+      // Also check custom categories by matching their name/shortName
+      for (const c of appData.categories) {
+        if (c.isCustom && (t.includes(c.name.toLowerCase()) || t.includes(c.shortName.toLowerCase()))) {
+          return c.id;
+        }
+      }
+      return activeCatId;
+    }
+
+    function isDuplicateItem(type, primary) {
+      const key = primary.trim().toLowerCase();
+      for (const c of appData.categories) {
+        if (type === "vocab" && c.vocab.some(x => x.word.trim().toLowerCase() === key)) return true;
+        if (type === "phrases" && c.phrases.some(x => x.phrase.trim().toLowerCase() === key)) return true;
+        if (type === "sentences" && c.sentences.some(x => x.en.trim().toLowerCase() === key)) return true;
+        if (type === "essays" && c.essays.some(x => x.title.trim().toLowerCase() === key)) return true;
+      }
+      return false;
+    }
+
+    function smartParseDocument(rawText) {
+      const trimmed = rawText.trim();
+      if (!trimmed) return [];
+
+      // 1. JSON array/object
+      if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+        try {
+          const obj = JSON.parse(trimmed);
+          const arr = Array.isArray(obj) ? obj : (obj.items || []);
+          if (Array.isArray(arr) && arr.length > 0) {
+            return arr.map((x, idx) => {
+              const type = x.type || (x.word ? "vocab" : x.phrase ? "phrases" : x.title ? "essays" : "sentences");
+              const primary = x.word || x.phrase || x.title || x.en || "";
+              const dup = isDuplicateItem(type, primary);
+              return {
+                _idx: idx,
+                checked: !dup,
+                isDuplicate: dup,
+                type,
+                catId: x.catId || detectCategoryForText(JSON.stringify(x)),
+                primary,
+                pos: x.pos || "",
+                secondary: x.meaning || x.zh || "",
+                example: x.example || x.en || "",
+                stage: x.stage || "自动识别句型"
+              };
+            }).filter(x => x.primary);
+          }
+        } catch (e) { /* continue */ }
+      }
+
+      const results = [];
+      // 2. Detect explicit Essay blocks (Dear ... / Notice / MEMO / 【范文】)
+      const essayBlockRegex = /(?:^|\n)(?:【范文】\s*([^\n]*)\n)?((?:Dear [^,\n]+,|Notice\s*\n|MEMO\s*\n)[\s\S]{120,}?(?=\n【|$))/g;
+      let remainingText = trimmed;
+      let em;
+      while ((em = essayBlockRegex.exec(trimmed)) !== null) {
+        const title = (em[1] || "").trim() || "文档导入范文 " + (results.length + 1);
+        const body = em[2].trim();
+        const dup = isDuplicateItem("essays", title);
+        results.push({
+          _idx: results.length,
+          checked: !dup,
+          isDuplicate: dup,
+          type: "essays",
+          catId: detectCategoryForText(title + " " + body),
+          primary: title,
+          pos: "",
+          secondary: "",
+          example: body,
+          stage: ""
+        });
+        remainingText = remainingText.replace(em[0], "");
+      }
+
+      const lines = remainingText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].replace(/^[-*•\d.)、\s]+/, "").trim();
+        if (!line || /^#/.test(line) || /^\|[\s:-]+\|$/.test(line)) continue;
+
+        // Strip inline phonetic symbols like /rɪˈzɪliəns/ or [rɪˈzɪliəns] for cleaner word detection
+        const phoneticMatch = line.match(/(\/[^\/\n]{2,35}\/)/);
+        const cleanLine = phoneticMatch ? line.replace(phoneticMatch[1], " ").replace(/\s{2,}/g, " ").trim() : line;
+
+        // Case A: Markdown table row
+        if (cleanLine.startsWith("|") && cleanLine.endsWith("|")) {
+          const cols = cleanLine.split("|").map(c => c.replace(/\*\*/g, "").trim()).filter(Boolean);
+          if (cols.length >= 2 && !/单词|短语|中文|释义/.test(cols[0])) {
+            const first = cols[0];
+            const isSingleWord = /^[a-zA-Z-]+$/.test(first);
+            const hasPos = cols.length >= 3 && /^(n\.|v\.|vt\.|vi\.|adj\.|adv\.|prep\.|conj\.|n\.\/v\.)/i.test(cols[1]);
+            const type = isSingleWord ? "vocab" : (first.split(/\s+/).length <= 7 && !/[.?!]$/.test(first) ? "phrases" : "sentences");
+            const dup = isDuplicateItem(type, first);
+            results.push({
+              _idx: results.length,
+              checked: !dup,
+              isDuplicate: dup,
+              type,
+              catId: detectCategoryForText(cleanLine),
+              primary: first,
+              pos: hasPos ? cols[1] : "",
+              secondary: hasPos ? cols[2] : cols[1],
+              example: hasPos ? (cols[3] || "") : (cols[2] || ""),
+              stage: "表格导入句型"
+            });
+          }
+          continue;
+        }
+
+        // Case B: Word with POS & Chinese meaning (plus optional example after — / - / 例句:)
+        const wordMatch = cleanLine.match(/^([a-zA-Z-]+)\s+(n\.\/v\.|vt\.|vi\.|n\.|v\.|adj\.|adv\.|prep\.|conj\.|phr\.)\s+([^\u0000-\u007f][^—\-|例]*)(?:(?:—|-|\||例句[:：])\s*(.*))?$/i);
+        if (wordMatch) {
+          const word = wordMatch[1].trim();
+          let ex = (wordMatch[4] || "").trim();
+          if (!ex && i + 1 < lines.length && /^(?:例句|Example|e\.g\.)[:：]?/i.test(lines[i + 1])) {
+            ex = lines[i + 1].replace(/^(?:例句|Example|e\.g\.)[:：]?\s*/i, "").trim();
+            i++;
+          }
+          const dup = isDuplicateItem("vocab", word);
+          results.push({
+            _idx: results.length,
+            checked: !dup,
+            isDuplicate: dup,
+            type: "vocab",
+            catId: detectCategoryForText(cleanLine + " " + ex),
+            primary: word,
+            pos: wordMatch[2].trim(),
+            secondary: wordMatch[3].trim(),
+            example: ex,
+            stage: ""
+          });
+          continue;
+        }
+
+        // Case C: Split English and Chinese parts in one line
+        const enZhSplit = cleanLine.match(/^([A-Za-z0-9\s,'"\-\[\].?!:;()\/]+?)\s*(?:——|—|--|:|：|\t|,)\s*([\u4e00-\u9fa5].*)$/) ||
+                          cleanLine.match(/^([A-Za-z0-9\s,'"\-\[\].?!:;()\/]+?)\s+([\u4e00-\u9fa5].*)$/);
+
+        if (enZhSplit) {
+          const enPart = enZhSplit[1].trim();
+          const zhPart = enZhSplit[2].trim();
+          const wordCount = enPart.split(/\s+/).length;
+          let type = "sentences";
+          if (wordCount === 1 && /^[a-zA-Z-]+$/.test(enPart)) type = "vocab";
+          else if (wordCount <= 7 && !/[.?!]$/.test(enPart) && !/\[.*\]/.test(enPart)) type = "phrases";
+
+          const dup = isDuplicateItem(type, enPart);
+          let ex = "";
+          if ((type === "vocab" || type === "phrases") && i + 1 < lines.length) {
+            const nextL = lines[i + 1].trim();
+            if (/^(?:例句|例|Example|Ex|e\.g\.)[:：]?/i.test(nextL)) {
+              ex = nextL.replace(/^(?:例句|例|Example|Ex|e\.g\.)[:：]?\s*/i, "").trim();
+              i++;
+            } else if (/^[A-Za-z]/.test(nextL) && nextL.split(/\s+/).length >= 5 && nextL.toLowerCase().includes(enPart.toLowerCase().split(/\s+/)[0])) {
+              ex = nextL;
+              i++;
+            }
+          }
+          results.push({
+            _idx: results.length,
+            checked: !dup,
+            isDuplicate: dup,
+            type,
+            catId: detectCategoryForText(cleanLine + " " + ex),
+            primary: enPart,
+            pos: "",
+            secondary: zhPart,
+            example: ex,
+            stage: "自动识别句型"
+          });
+          continue;
+        }
+
+        // Case D: Pure English sentence (pair with Chinese translation on next line if present)
+        if (/^[A-Za-z\[]/.test(cleanLine) && cleanLine.split(/\s+/).length >= 5) {
+          let zhNext = "";
+          if (i + 1 < lines.length && /^[\u4e00-\u9fa5（(]/.test(lines[i + 1])) {
+            zhNext = lines[i + 1].replace(/^[（(]|[）)]$/g, "").trim();
+            i++;
+          }
+          const dup = isDuplicateItem("sentences", cleanLine);
+          results.push({
+            _idx: results.length,
+            checked: !dup,
+            isDuplicate: dup,
+            type: "sentences",
+            catId: detectCategoryForText(cleanLine + " " + zhNext),
+            primary: cleanLine,
+            pos: "",
+            secondary: zhNext,
+            example: "",
+            stage: "自动识别句型"
+          });
+        }
+      }
+
+      return results;
+    }
+
+    function renderDocPreview() {
+      const container = document.getElementById("previewContainer");
+      const listEl = document.getElementById("previewList");
+      const summaryEl = document.getElementById("parseSummary");
+      const confirmBtn = document.getElementById("confirmImportBtn");
+
+      if (parsedPreviewItems.length === 0) {
+        container.style.display = "none";
+        summaryEl.textContent = "未能识别出有效英语语料，请检查文本格式";
+        confirmBtn.disabled = true;
+        return;
+      }
+
+      populateCategorySelect(document.getElementById("batchCatSelect"), activeCatId);
+
+      const mode = document.getElementById("docTargetMode").value;
+      if (mode === "current") {
+        parsedPreviewItems.forEach(item => { item.catId = activeCatId; });
+      }
+
+      const counts = { vocab: 0, phrases: 0, sentences: 0, essays: 0 };
+      parsedPreviewItems.forEach(it => { if (it.checked) counts[it.type]++; });
+      const totalSelected = counts.vocab + counts.phrases + counts.sentences + counts.essays;
+      summaryEl.textContent = `已识别 ${parsedPreviewItems.length} 条（已选 ${totalSelected}：单词 ${counts.vocab} · 短语 ${counts.phrases} · 句型 ${counts.sentences} · 范文 ${counts.essays}）`;
+      confirmBtn.disabled = totalSelected === 0;
+      container.style.display = "block";
+
+      listEl.innerHTML = parsedPreviewItems.map((it, idx) => `
+        <div class="preview-card ${it.checked ? "" : "unchecked"}">
+          <div class="preview-card-head">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" class="prev-check" data-idx="${idx}" ${it.checked ? "checked" : ""} />
+              <select class="preview-select prev-type" data-idx="${idx}">
+                <option value="vocab" ${it.type === "vocab" ? "selected" : ""}>单词卡</option>
+                <option value="phrases" ${it.type === "phrases" ? "selected" : ""}>短语卡</option>
+                <option value="sentences" ${it.type === "sentences" ? "selected" : ""}>句型卡</option>
+                <option value="essays" ${it.type === "essays" ? "selected" : ""}>范文卡</option>
+              </select>
+              ${it.isDuplicate ? '<span class="dup-tag">库中已有</span>' : ''}
+            </div>
+            <select class="preview-select prev-cat" data-idx="${idx}">
+              ${appData.categories.map(c => `<option value="${esc(c.id)}" ${c.id === it.catId ? "selected" : ""}>${esc(c.shortName)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="preview-card-title">
+            ${esc(it.primary)}
+            ${it.pos ? `<span class="pos-tag">${esc(it.pos)}</span>` : ""}
+          </div>
+          ${it.secondary ? `<div class="preview-card-meaning">${esc(it.secondary)}</div>` : ""}
+          ${it.type !== "essays" ? `
+            <input class="preview-card-input prev-example-input" data-idx="${idx}" value="${esc(it.example || "")}" placeholder="${it.type === "sentences" ? "补充中文译文（选填）" : "补充或编辑高分例句（选填）"}" />
+          ` : `<div class="preview-card-example">${esc((it.example || "").slice(0, 120))}...</div>`}
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll(".prev-check").forEach(el => {
+        el.addEventListener("change", () => {
+          parsedPreviewItems[el.dataset.idx].checked = el.checked;
+          renderDocPreview();
+        });
+      });
+      listEl.querySelectorAll(".prev-type").forEach(el => {
+        el.addEventListener("change", () => {
+          parsedPreviewItems[el.dataset.idx].type = el.value;
+          renderDocPreview();
+        });
+      });
+      listEl.querySelectorAll(".prev-cat").forEach(el => {
+        el.addEventListener("change", () => {
+          parsedPreviewItems[el.dataset.idx].catId = el.value;
+        });
+      });
+      listEl.querySelectorAll(".prev-example-input").forEach(el => {
+        el.addEventListener("input", () => {
+          const item = parsedPreviewItems[el.dataset.idx];
+          if (item.type === "sentences") item.secondary = el.value;
+          else item.example = el.value;
+        });
+      });
+    }
+
+    async function handleDocFile(file) {
+      if (!file) return;
+      try {
+        let text = "";
+        const lower = file.name.toLowerCase();
+        if (file.type.startsWith("image/") || /\.(png|jpe?g|webp|bmp|gif)$/.test(lower)) {
+          text = await extractImageText(file);
+        } else if (lower.endsWith(".docx")) {
+          text = await extractDocxText(await file.arrayBuffer());
+        } else if (lower.endsWith(".pdf")) {
+          text = await extractPdfText(await file.arrayBuffer());
+        } else {
+          text = await file.text();
+        }
+        document.getElementById("docRawText").value = text;
+        parsedPreviewItems = smartParseDocument(text);
+        renderDocPreview();
+        showToast(`已读取并识别文档：${file.name}`);
+      } catch (err) {
+        showToast(err.message || "文档读取失败，请尝试粘贴文本或使用 .txt / .md");
+      }
+    }
+
+    document.getElementById("openDocModalBtn").addEventListener("click", () => {
+      document.getElementById("docModalBackdrop").classList.add("open");
+    });
+
+    const dropzone = document.getElementById("dropzone");
+    const docFileInput = document.getElementById("docFileInput");
+    dropzone.addEventListener("click", () => docFileInput.click());
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) handleDocFile(e.dataTransfer.files[0]);
+    });
+    docFileInput.addEventListener("change", e => {
+      if (e.target.files[0]) handleDocFile(e.target.files[0]);
+    });
+
+    document.getElementById("parseDocBtn").addEventListener("click", () => {
+      const text = document.getElementById("docRawText").value;
+      parsedPreviewItems = smartParseDocument(text);
+      renderDocPreview();
+    });
+
+    document.getElementById("docTargetMode").addEventListener("change", () => {
+      if (parsedPreviewItems.length > 0) renderDocPreview();
+    });
+
+    document.getElementById("prevSelectAllBtn").addEventListener("click", () => {
+      parsedPreviewItems.forEach(it => { it.checked = true; });
+      renderDocPreview();
+    });
+    document.getElementById("prevDeselectAllBtn").addEventListener("click", () => {
+      parsedPreviewItems.forEach(it => { it.checked = false; });
+      renderDocPreview();
+    });
+    document.getElementById("prevSkipDupBtn").addEventListener("click", () => {
+      parsedPreviewItems.forEach(it => { it.checked = !it.isDuplicate; });
+      renderDocPreview();
+    });
+    document.getElementById("applyBatchCatBtn").addEventListener("click", () => {
+      const targetId = document.getElementById("batchCatSelect").value;
+      parsedPreviewItems.forEach(it => { if (it.checked) it.catId = targetId; });
+      renderDocPreview();
+      showToast("已批量修改选中条目的归属分类");
+    });
+
+    document.getElementById("downloadTemplateBtn").addEventListener("click", () => {
+      const tpl = `# 研墨 · 考研英语一写作语料标准导入模板
+# 说明：保存为 .md / .txt / .docx 后上传至「文档智能识别」，或直接复制粘贴识别。
+
+## 一、高分单词（格式：单词 [音标] 词性 中文释义 — 英文例句）
+perseverance /ˌpɜːrsəˈvɪrəns/ n. 毅力，不屈不挠 — Perseverance is indispensable to achieving long-term goals.
+feasible adj. 可行的，行得通的 — Adjusting your schedule is a feasible solution to procrastination.
+rejuvenate v. 使恢复活力，振兴 — Digital media can help rejuvenate traditional Chinese folk arts.
+
+## 二、高分短语（格式：英文短语 中文释义）
+attach great importance to 高度重视……
+bridge the digital divide 弥合数字鸿沟
+strike a balance between A and B 在A与B之间取得平衡
+
+## 三、高分句型（格式：英文句型（可用[占位符]） 中文翻译）
+As is vividly depicted in the cartoon, [图画内容], which conveys the message that [核心寓意]. 正如漫画所生动描绘，[图画内容]，这传达了[核心寓意]的信息。
+Only by [采取行动] can we overcome setbacks and turn aspirations into reality. 唯有[采取行动]，我们才能克服挫折并将抱负变为现实。
+
+## 四、经典范文（格式：以【范文】标题 开头，换行写正文）
+【范文】自定义应用文范文示例
+Dear Paul,
+
+I am writing to share some practical suggestions regarding your upcoming presentation. First, it is advisable to focus on one core theme. Second, adding clear visuals will facilitate audience understanding.
+
+Please feel free to contact me if you need further help.
+
+Yours,
+Li Ming
+`;
+      const blob = new Blob([tpl], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kaoyan_import_template.md";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已下载标准导入模板 (kaoyan_import_template.md)");
+    });
+
+    document.getElementById("loadSampleDocBtn").addEventListener("click", () => {
+      const sample = `tenacity /təˈnæsəti/ n. 坚韧，毅力 — Tenacity enables candidates to persist through tough preparation.
+interdisciplinary adj. 跨学科的 — Interdisciplinary courses cultivate creative problem-solving.
+defective adj. 有缺陷的 — I am writing to complain about a defective product.
+spare no effort to do sth. 不遗余力做某事
+bridge the digital divide 弥合数字鸿沟
+strike a balance between A and B 在A与B之间取得平衡
+Only by [采取行动] can we achieve sustainable progress in the long run. 唯有[采取行动]，我们才能在长远中实现可持续进步。
+I would be more than grateful if you could take my suggestions into consideration. 若您能考虑我的建议，我将感激不尽。`;
+      document.getElementById("docRawText").value = sample;
+      parsedPreviewItems = smartParseDocument(sample);
+      renderDocPreview();
+    });
+
+    document.getElementById("confirmImportBtn").addEventListener("click", () => {
+      const selected = parsedPreviewItems.filter(it => it.checked);
+      if (selected.length === 0) return;
+
+      let addedCount = 0;
+      selected.forEach(it => {
+        const cat = appData.categories.find(c => c.id === it.catId) || getActiveCategory();
+        const id = "import-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+        if (it.type === "vocab") {
+          cat.vocab.unshift({ id, word: it.primary, pos: it.pos, meaning: it.secondary, example: it.example, isCustom: true });
+        } else if (it.type === "phrases") {
+          cat.phrases.unshift({ id, phrase: it.primary, meaning: it.secondary, example: it.example || "", isCustom: true });
+        } else if (it.type === "sentences") {
+          cat.sentences.unshift({ id, stage: it.stage || "文档导入句型", en: it.primary, zh: it.secondary, isCustom: true });
+        } else if (it.type === "essays") {
+          cat.essays.unshift({ id, title: it.primary, prompt: "文档智能识别导入", en: it.example || it.secondary, zh: "", isCustom: true });
+        }
+        addedCount++;
+      });
+
+      saveData();
+      document.getElementById("docModalBackdrop").classList.remove("open");
+      document.getElementById("docRawText").value = "";
+      document.getElementById("previewContainer").style.display = "none";
+      parsedPreviewItems = [];
+      showToast(`成功识别并导入 ${addedCount} 条语料`);
+      renderAll();
+    });
+
+    // =========================================================================
+    // 7. FLASHCARD STUDY MODE
+    // =========================================================================
+    function renderFlashcard() {
+      const item = studyQueue[studyIndex];
+      if (!item) return;
+      document.getElementById("studyCounter").textContent = `${studyIndex + 1} / ${studyQueue.length}`;
+      const front = document.getElementById("flashcardFront");
+      const back = document.getElementById("flashcardBack");
+      back.style.display = "none";
+
+      if (item._type === "vocab") {
+        front.textContent = item.word + (item.pos ? ` (${item.pos})` : "");
+        back.innerHTML = `<div style="font-weight:600; color:var(--text); margin-bottom:6px;">${esc(item.meaning)}</div><div>${esc(item.example || "")}</div>`;
+      } else if (item._type === "phrases") {
+        front.textContent = item.phrase;
+        back.innerHTML = `<div style="font-weight:600; color:var(--text);">${esc(item.meaning)}</div>`;
+      } else {
+        front.textContent = item.en;
+        back.innerHTML = `<div>${esc(item.zh || "暂无中文译文")}</div>`;
+      }
+
+      const masterBtn = document.getElementById("studyMasterBtn");
+      masterBtn.textContent = masteredSet.has(item.id) ? "已掌握 ✓" : "标记已掌握";
+    }
+
+    document.getElementById("studyModeBtn").addEventListener("click", () => {
+      const cat = getActiveCategory();
+      studyQueue = [
+        ...cat.vocab.map(x => ({ ...x, _type: "vocab" })),
+        ...cat.phrases.map(x => ({ ...x, _type: "phrases" })),
+        ...cat.sentences.map(x => ({ ...x, _type: "sentences" }))
+      ];
+      if (studyQueue.length === 0) {
+        showToast("当前分类暂无可背诵条目");
+        return;
+      }
+      studyIndex = 0;
+      document.getElementById("studyModalTitle").textContent = `闪卡背诵 · ${cat.shortName}`;
+      renderFlashcard();
+      document.getElementById("studyModalBackdrop").classList.add("open");
+    });
+
+    document.getElementById("flashcardBox").addEventListener("click", () => {
+      const back = document.getElementById("flashcardBack");
+      back.style.display = back.style.display === "none" ? "block" : "none";
+    });
+    document.getElementById("studyPrevBtn").addEventListener("click", () => {
+      studyIndex = (studyIndex - 1 + studyQueue.length) % studyQueue.length;
+      renderFlashcard();
+    });
+    document.getElementById("studyNextBtn").addEventListener("click", () => {
+      studyIndex = (studyIndex + 1) % studyQueue.length;
+      renderFlashcard();
+    });
+    document.getElementById("studyMasterBtn").addEventListener("click", () => {
+      const item = studyQueue[studyIndex];
+      if (!item) return;
+      if (masteredSet.has(item.id)) masteredSet.delete(item.id);
+      else masteredSet.add(item.id);
+      saveData();
+      renderFlashcard();
+      renderAll();
+    });
+
+    // =========================================================================
+    // 8. GLOBAL NAVIGATION, SEARCH, EXPORT & RESET
+    // =========================================================================
+    document.querySelectorAll(".subtab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeSubTab = btn.dataset.type;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        renderAll();
+      });
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      searchClear.style.display = searchQuery ? "block" : "none";
+      renderAll();
+    });
+    searchClear.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      searchClear.style.display = "none";
+      renderAll();
+    });
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.remove("open");
+      });
+    });
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+      bd.addEventListener("click", e => {
+        if (e.target === bd) bd.classList.remove("open");
+      });
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kaoyan_eng1_writing_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已导出 JSON 学习库备份");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      appData = JSON.parse(JSON.stringify({ categories: INITIAL_DATA.categories, masteredIds: [] }));
+      masteredSet = new Set();
+      saveData();
+      activeCatId = appData.categories[0].id;
+      renderAll();
+      showToast("已恢复初始考点语料库");
+    });
+
+    function closeMobileSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("sidebarOverlay").classList.remove("open");
+    }
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("sidebarOverlay").classList.add("open");
+    });
+    document.getElementById("sidebarOverlay").addEventListener("click", closeMobileSidebar);
+
+    // =========================================================================
+    // 9. ADD CATEGORY MODAL HANDLERS
+    // =========================================================================
+    function openAddCategoryModal(defaultPart) {
+      document.getElementById("newCatPart").value = defaultPart;
+      document.getElementById("newCatName").value = "";
+      document.getElementById("newCatShort").value = "";
+      document.getElementById("newCatTrend").value = "";
+      document.getElementById("newCatDesc").value = "";
+      document.getElementById("addCatModalBackdrop").classList.add("open");
+    }
+    document.getElementById("addCatPartABtn").addEventListener("click", () => openAddCategoryModal("A"));
+    document.getElementById("addCatPartBBtn").addEventListener("click", () => openAddCategoryModal("B"));
+
+    document.getElementById("addCatForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const part = document.getElementById("newCatPart").value;
+      const name = document.getElementById("newCatName").value.trim();
+      const shortName = document.getElementById("newCatShort").value.trim() || name.slice(0, 8);
+      const trend = document.getElementById("newCatTrend").value.trim() || "自定义专题";
+      const desc = document.getElementById("newCatDesc").value.trim() || "用户自定义的考研英语一写作专题分类，可自由添加单词、短语、句型与范文。";
+      if (!name) return;
+
+      const newId = "custom-cat-" + Date.now();
+      appData.categories.push({
+        id: newId,
+        part,
+        name,
+        shortName,
+        trend,
+        desc,
+        isCustom: true,
+        vocab: [],
+        phrases: [],
+        sentences: [],
+        essays: []
+      });
+      saveData();
+      activeCatId = newId;
+      activeSubTab = "vocab";
+      document.getElementById("addCatModalBackdrop").classList.remove("open");
+      showToast("已新建分类：" + name);
+      renderAll();
+    });
+
+    // Initialize
+    renderAll();
+  </script>
+</body>
+</html>
