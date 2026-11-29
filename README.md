@@ -11,7 +11,7 @@
 
 ## 快速开始
 
-1. 下载本仓库中的 `kaoyan_writing_studio.html`。
+1. 下载本仓库中的 `code for English study.html`。
 2. 双击使用任意现代浏览器（Chrome / Edge / Safari / Firefox）打开即可使用，或通过 GitHub Pages 一键托管访问。
 3. 如需批量导入个人笔记，可在页面右上角「文档智能识别」中下载标准模板 `kaoyan_import_template.md` 按格式整理后上传。# A-website-for-learning-postgraduate-entrance-examination-English-composition
 A website for learning postgraduate entrance examination English composition. 考研英语作文学习网站
