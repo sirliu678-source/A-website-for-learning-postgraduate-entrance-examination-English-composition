@@ -2819,30 +2819,154 @@ Taking all factors into account, we should view this trend rationally. While emb
       }
 
       const results = [];
-      // 2. Detect explicit Essay blocks (Dear ... / Notice / MEMO / 【范文】)
-      const essayBlockRegex = /(?:^|\n)(?:【范文】\s*([^\n]*)\n)?((?:Dear [^,\n]+,|Notice\s*\n|MEMO\s*\n)[\s\S]{120,}?(?=\n【|$))/g;
-      let remainingText = trimmed;
-      let em;
-      while ((em = essayBlockRegex.exec(trimmed)) !== null) {
-        const title = (em[1] || "").trim() || "文档导入范文 " + (results.length + 1);
-        const body = em[2].trim();
-        const dup = isDuplicateItem("essays", title);
-        results.push({
-          _idx: results.length,
-          checked: !dup,
-          isDuplicate: dup,
-          type: "essays",
-          catId: detectCategoryForText(title + " " + body, null, null).catId,
-          catReason: detectCategoryForText(title + " " + body, null, null).reason,
-          primary: title,
-          pos: "",
-          secondary: "",
-          example: body,
-          stage: ""
-        });
-        remainingText = remainingText.replace(em[0], "");
-      }
+      // 2. Robust block-level Essay extractor (handles "范文" headers + Part A Dear/Notice/MEMO + Part B multi-paragraph essays)
+      const rawLines = trimmed.split(/\r?\n/);
+      const keptLines = [];
+      const isEssayCue = (l) => /^(?:#{1,4}\s*)?(?:【\s*(?:经典|参考|高分)?范文\s*】|(?:经典|参考|高分)?范文(?:\s*\d*)?\s*[:：\s]|Sample\s+Essay|Model\s+Essay)/i.test(l.trim());
+      const isTranslationCue = (l) => /^(?:#{1,4}\s*)?(?:【\s*(?:参考)?译文\s*】|(?:参考)?译文\s*[:：])/i.test(l.trim());
+      const isSectionStop = (l) => {
+        const t = l.trim();
+        if (!t) return false;
+        if (isEssayCue(t)) return true;
+        if (/^#{1,4}\s+/.test(t)) return true;
+        if (/^【[^】]+】/.test(t) && !/^【\s*(?:经典|参考|高分)?范文/.test(t)) return true;
+        if (/^(?:[一二三四五六七八九十]+、|Part\s*[AB]\b|单词|词组|短语|句型|解析|点评|亮点)/i.test(t)) return true;
+        return false;
+      };
+      const isEnglishProseLine = (l) => {
+        const t = l.trim();
+        if (!t) return false;
+        if (/^(?:Dear\s+[^,\n]+,|Notice\b|MEMO\b|Yours(?:\s+sincerely)?,|Sincerely,|Li Ming\b|Student Union\b)/i.test(t)) return true;
+        const enWords = (t.match(/[a-zA-Z]+/g) || []).length;
+        const zhChars = (t.match(/[\u4e00-\u9fa5]/g) || []).length;
+        return enWords >= 8 && zhChars <= 3;
+      };
 
+      for (let i = 0; i < rawLines.length; i++) {
+        const line = rawLines[i];
+        const t = line.trim();
+
+        // Case 1: Explicit "范文" cue line
+        if (isEssayCue(t)) {
+          // Skip template section header like "## 四、经典范文（格式：..." if no English prose follows immediately
+          let title = t
+            .replace(/^#{1,4}\s*/, "")
+            .replace(/^【\s*(?:经典|参考|高分)?范文\s*】\s*/, "")
+            .replace(/^(?:经典|参考|高分)?范文(?:\s*\d*)?\s*[:：]?\s*/i, "")
+            .trim();
+
+          let j = i + 1;
+          const bodyLines = [];
+          const zhLines = [];
+          let inTrans = false;
+
+          // Collect consecutive essay paragraphs (skipping blank lines between paragraphs)
+          while (j < rawLines.length) {
+            const nxt = rawLines[j];
+            const nt = nxt.trim();
+            if (!nt) {
+              if (inTrans) zhLines.push("");
+              else if (bodyLines.length > 0) bodyLines.push("");
+              j++;
+              continue;
+            }
+            if (isTranslationCue(nt)) {
+              inTrans = true;
+              const inlineZh = nt.replace(/^(?:#{1,4}\s*)?(?:【\s*(?:参考)?译文\s*】|(?:参考)?译文\s*[:：])\s*/i, "").trim();
+              if (inlineZh) zhLines.push(inlineZh);
+              j++;
+              continue;
+            }
+            if (isSectionStop(nt)) break;
+            if (inTrans) {
+              zhLines.push(nt);
+              j++;
+              continue;
+            }
+            // If we haven't started English body yet and see a Chinese title/prompt line, use as title if title empty
+            if (bodyLines.length === 0 && !isEnglishProseLine(nt)) {
+              if (!title && !/^[（(]/.test(nt)) title = nt;
+              else if (/^(?:题干|题目|情景)[:：]/.test(nt)) { /* skip prompt label */ }
+              else if (nt.length < 60 && !/[。；]$/.test(nt)) title = title || nt;
+              else break;
+              j++;
+              continue;
+            }
+            if (isEnglishProseLine(nt) || (bodyLines.length > 0 && /^[A-Za-z0-9"'(\[]/.test(nt) && !/\s[\u4e00-\u9fa5]{2,}/.test(nt))) {
+              bodyLines.push(nt);
+              j++;
+              continue;
+            }
+            break;
+          }
+
+          const body = bodyLines.join("\n").trim();
+          const enWordCount = (body.match(/[a-zA-Z]+/g) || []).length;
+          if (enWordCount >= 35) {
+            const finalTitle = title || ("文档导入范文 " + (results.length + 1));
+            const dup = isDuplicateItem("essays", finalTitle);
+            const catMatch = detectCategoryForText(finalTitle + " " + body, null, null);
+            results.push({
+              _idx: results.length,
+              checked: !dup,
+              isDuplicate: dup,
+              type: "essays",
+              catId: catMatch.catId,
+              catReason: catMatch.reason,
+              primary: finalTitle,
+              pos: "",
+              secondary: zhLines.join("\n").trim(),
+              example: body,
+              stage: ""
+            });
+            i = j - 1;
+            continue;
+          }
+        }
+
+        // Case 2: Implicit Dear/Notice/MEMO or dense multi-sentence English essay block (>= 70 words & >= 3 sentences)
+        if (/^(?:Dear\s+[^,\n]+,|Notice\s*$|MEMO\s*$)/i.test(t) || (isEnglishProseLine(t) && (t.match(/[.?!]/g) || []).length >= 3 && (t.match(/[a-zA-Z]+/g) || []).length >= 45)) {
+          let j = i;
+          const bodyLines = [];
+          while (j < rawLines.length) {
+            const nt = rawLines[j].trim();
+            if (!nt) { bodyLines.push(""); j++; continue; }
+            if (isSectionStop(nt) || isTranslationCue(nt)) break;
+            if (isEnglishProseLine(nt) || /^[A-Za-z0-9"'(\[]/.test(nt) && !/\s[\u4e00-\u9fa5]{2,}/.test(nt)) {
+              bodyLines.push(nt);
+              j++;
+              continue;
+            }
+            break;
+          }
+          const body = bodyLines.join("\n").trim();
+          const enWords = (body.match(/[a-zA-Z]+/g) || []).length;
+          const sentCount = (body.match(/[.?!](?:\s|$)/g) || []).length;
+          if (enWords >= 65 && sentCount >= 3) {
+            const finalTitle = "文档导入范文 " + (results.length + 1);
+            const dup = isDuplicateItem("essays", finalTitle);
+            const catMatch = detectCategoryForText(body, null, null);
+            results.push({
+              _idx: results.length,
+              checked: !dup,
+              isDuplicate: dup,
+              type: "essays",
+              catId: catMatch.catId,
+              catReason: catMatch.reason,
+              primary: finalTitle,
+              pos: "",
+              secondary: "",
+              example: body,
+              stage: ""
+            });
+            i = j - 1;
+            continue;
+          }
+        }
+
+        keptLines.push(line);
+      }
+      const remainingText = keptLines.join("\n");
       const docScoreRes = scoreTextAgainstCategories(trimmed);
       const docFallbackId = docScoreRes.bestScore >= 3 ? docScoreRes.bestId : null;
       let currentSectionCatId = null;
@@ -3203,7 +3327,7 @@ I would be more than grateful if you could take my suggestions into consideratio
         } else if (it.type === "sentences") {
           cat.sentences.unshift({ id, stage: it.stage || "文档导入句型", en: it.primary, zh: it.secondary, isCustom: true });
         } else if (it.type === "essays") {
-          cat.essays.unshift({ id, title: it.primary, prompt: "文档智能识别导入", en: it.example || it.secondary, zh: "", isCustom: true });
+          cat.essays.unshift({ id, title: it.primary, prompt: "文档智能识别导入", en: it.example || it.secondary, zh: it.example ? (it.secondary || "") : "", isCustom: true });
         }
         addedCount++;
       });
